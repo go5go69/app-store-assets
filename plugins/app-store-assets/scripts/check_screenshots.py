@@ -20,9 +20,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pillow_check  # noqa: E402
+
+pillow_check.require_pillow()
+from PIL import Image  # noqa: E402
+
 from render import SIZE_PRESETS  # noqa: E402  the size table lives only in render.py
 
 # Screen size -> name. Includes sizes App Store Connect accepts besides SIZE_PRESETS (references/specs.md)

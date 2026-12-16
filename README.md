@@ -38,7 +38,7 @@ claude plugin install app-store-assets@app-store-assets
 ### Requirements
 
 - **macOS only.** Images are rendered with headless Google Chrome from `/Applications`, bezel DMGs are opened with `hdiutil`, and screens are captured with the iOS Simulator (`xcrun simctl`).
-- Python 3.9 or later with [Pillow](https://pypi.org/project/Pillow/) (tested with Python 3.10 and Pillow 10.2). The `python3` that comes with Xcode has no Pillow: `python3 -m pip install --user Pillow`.
+- Python 3.9 or later with [Pillow](https://pypi.org/project/Pillow/) (tested with Python 3.10 and Pillow 10.2). The `python3` that comes with Xcode has no Pillow: `python3 -m pip install --user Pillow`. Homebrew's `python3` refuses pip installs ("externally-managed-environment"): use `brew install pillow` or a virtual environment instead.
 - Google Chrome, Chromium, or Playwright's Chromium. If none is found, put the path in `"chrome"` in the config.
 - Xcode, when the app's code is at hand: to check whether the app runs on iPad, to draw screens from SwiftUI code, and to capture the app's screens together in the Simulator. Not needed for header and search result images, or when you bring your own screen captures.
 - A network connection, to download bezels and to survey other apps' headers.
@@ -68,7 +68,15 @@ The app's screens (the images that go into the bezel) come from one of three pla
 
 ## Try the sample
 
-The plugin includes a sample based on Food Truck. It renders without an app of your own. Header and search result images need no bezels, so start there:
+The plugin includes a sample based on Food Truck. It renders without an app of your own. You need Pillow and Google Chrome (see "Requirements" above). The `python3` that comes with Xcode has no Pillow, so install it first:
+
+```sh
+python3 -m pip install --user Pillow
+```
+
+If pip stops with "externally-managed-environment" (Homebrew's `python3`), use `brew install pillow` or a virtual environment instead.
+
+Header and search result images need no bezels, so start there:
 
 ```sh
 git clone https://github.com/go5go69/app-store-assets.git
@@ -81,11 +89,21 @@ python3 "$PLUGIN/scripts/render.py" config.json --only creatives
 
 The images land in `~/Desktop/FoodTruck_sample_store/store_assets/`: `header_3840x1646.png`, `search_3840x2560.png`, and the `_preview_*.png` review images. Rendering takes under a minute.
 
-For the screenshots, first download the iPhone bezels from Apple (see "Bezels" below). Without `--accept-license`, the script only shows the license terms:
+For the screenshots, first download the iPhone bezels from Apple (see "Bezels" below). Without `--accept-license`, the script only shows the license terms and downloads nothing:
 
 ```sh
 "$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18
-"$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18 --accept-license   # only if you agree
+```
+
+Read the terms. Only if you agree to them, download the bezels:
+
+```sh
+"$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18 --accept-license
+```
+
+Then render the screenshots:
+
+```sh
 python3 "$PLUGIN/scripts/render.py" config.json --only slides
 ```
 

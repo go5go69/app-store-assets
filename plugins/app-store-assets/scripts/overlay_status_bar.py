@@ -12,8 +12,13 @@ Usage:
 - Inputs and the capture must have the same width (the same device size)
 """
 import sys
+from pathlib import Path
 
-from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pillow_check  # noqa: E402
+
+pillow_check.require_pillow()
+from PIL import Image  # noqa: E402
 
 
 def main() -> None:

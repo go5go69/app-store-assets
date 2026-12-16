@@ -33,12 +33,15 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
-
-# Import data_home from this folder. Add it to sys.path ourselves so `python3 -I` (which leaves it out) works too
+# Import data_home and pillow_check from this folder. Add it to sys.path ourselves so `python3 -I` (which leaves it out) works too
 _SCRIPTS_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
+import pillow_check  # noqa: E402
+
+pillow_check.require_pillow()
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+
 import data_home  # noqa: E402
 
 # Plugin root (parent of scripts/ and templates/). Scripts and templates are shared by both skills

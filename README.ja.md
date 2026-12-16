@@ -39,7 +39,7 @@ claude plugin install app-store-assets@app-store-assets
 ### 動作の前提
 
 - **macOS 専用です。** 画像の書き出しには `/Applications` に入っている Google Chrome をヘッドレスで使い、ベゼルの DMG は `hdiutil` で開き、画面の撮影には iOS シミュレータ(`xcrun simctl`)を使います。
-- Python 3.9 以上と [Pillow](https://pypi.org/project/Pillow/)。Python 3.10 と Pillow 10.2 で動作を確かめています。Xcode に付いてくる `python3` には Pillow が入っていないので、`python3 -m pip install --user Pillow` で入れてください。
+- Python 3.9 以上と [Pillow](https://pypi.org/project/Pillow/)。Python 3.10 と Pillow 10.2 で動作を確かめています。Xcode に付いてくる `python3` には Pillow が入っていないので、`python3 -m pip install --user Pillow` で入れてください。Homebrew の `python3` では pip が「externally-managed-environment」で断るので、`brew install pillow` か仮想環境で入れます。
 - Google Chrome、Chromium、または Playwright の Chromium。見つからないときは、設定ファイルの `"chrome"` にパスを書きます。
 - Xcode。アプリのコードが手元にあるときに、iPad で動くアプリかを調べる、SwiftUI のコードから画面を描く、シミュレータで一緒に撮る、の 3 つで使います。ヘッダと検索結果の画像だけを作るときや、自分で用意した画面の画像を使うときは要りません。
 - ネットワーク。ベゼルのダウンロードと、ほかのアプリのヘッダの下調べで使います。
@@ -69,7 +69,15 @@ Claude は始める前に、対象の端末、作業フォルダの場所、見�
 
 ## 作例で試す
 
-プラグインには、Food Truck をもとにした作例が入っています。自分のアプリがなくても書き出せます。ヘッダと検索結果の画像はベゼルなしで作れるので、こちらから試します。
+プラグインには、Food Truck をもとにした作例が入っています。自分のアプリがなくても書き出せます。Pillow と Google Chrome が必要です(上の「動作の前提」を参照)。Xcode に付いてくる `python3` には Pillow が入っていないので、先に入れておきます。
+
+```sh
+python3 -m pip install --user Pillow
+```
+
+pip が「externally-managed-environment」で止まるとき(Homebrew の `python3`)は、`brew install pillow` か仮想環境で入れます。
+
+ヘッダと検索結果の画像はベゼルなしで作れるので、こちらから試します。
 
 ```sh
 git clone https://github.com/go5go69/app-store-assets.git
@@ -82,11 +90,21 @@ python3 "$PLUGIN/scripts/render.py" config.json --only creatives
 
 `~/Desktop/FoodTruck_sample_store/store_assets/` に、`header_3840x1646.png`、`search_3840x2560.png` と、確認用の `_preview_*.png` ができます。書き出しにかかるのは 1 分足らずです。
 
-スクリーンショットを書き出すには、先に iPhone のベゼルを Apple からダウンロードします(下の「ベゼル」を参照)。`--accept-license` を付けずに実行すると、許諾の条件を表示するだけで終わります。
+スクリーンショットを書き出すには、先に iPhone のベゼルを Apple からダウンロードします(下の「ベゼル」を参照)。`--accept-license` を付けずに実行すると、許諾の条件を表示するだけで、何もダウンロードしません。
 
 ```sh
 "$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18
-"$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18 --accept-license   # 同意する場合だけ
+```
+
+表示された条件を読み、同意する場合だけ、ベゼルをダウンロードします。
+
+```sh
+"$PLUGIN/scripts/fetch_bezels.sh" Bezel-iPhone-18 --accept-license
+```
+
+ダウンロードできたら、スクリーンショットを書き出します。
+
+```sh
 python3 "$PLUGIN/scripts/render.py" config.json --only slides
 ```
 

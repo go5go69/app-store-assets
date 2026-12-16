@@ -28,9 +28,12 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pillow_check  # noqa: E402
+
+pillow_check.require_pillow()
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+
 from render import CREATIVES  # noqa: E402  safe area values live only in render.py
 
 USER_AGENT = (
