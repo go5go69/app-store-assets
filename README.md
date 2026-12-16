@@ -1,12 +1,14 @@
 # app-store-assets
 
+English | [日本語](README.ja.md)
+
 **App Store screenshots in Apple's official device bezels, plus product page header and search result images — at the exact pixel sizes App Store Connect asks for.**
 
 ![Three iPhone 6.9-inch screenshots rendered from the Food Truck sample, each in Apple's bezel with a caption above it](images/screenshots.jpg)
 
 ![Product page header rendered from the Food Truck sample](images/header.jpg)
 
-Give Claude Code your app's code or the screenshots you already have, pick the captions, and get upload-ready PNGs: every size checked, no transparency, the bezel never tilted or covered. The header and search result images need only a logo and colors.
+Give Claude Code your app's code or screen captures you already have, pick the captions, and get upload-ready PNGs: every size checked, no transparency, the bezel never tilted or covered. The header and search result images need only a logo and colors.
 
 > **Status: v0.1.** A Claude Code plugin with two skills, for iOS apps, on macOS. The images on this page come from the bundled sample, based on Apple's Food Truck sample code.
 
@@ -14,17 +16,17 @@ Give Claude Code your app's code or the screenshots you already have, pick the c
 
 Above: screenshots (iPhone 6.9-inch, 1320×2868 each, shown side by side) and the product page header, both rendered from the sample.
 
-Header (3840×1646) and search result (3840×2560), rendered from the sample's logo, donut artwork and colors:
+These screenshots were made from the three screens below. The screens are saved as images just as the app shows them (iPhone 6.9-inch, 1320×2868). The skill puts each one into Apple's bezel, places a caption above it, and exports every size you need (here 6.9-inch and 6.3-inch).
+
+![The sample's three app screens before they go into the bezel: Truck, Donuts, Orders](images/raw-screens.jpg)
+
+Below is the search result image (3840×2560). Like the header at the top of the page (3840×1646), it is rendered from the sample's truck artwork, app name, donut artwork and colors. The app icon is not used: the App Store shows it right below the header.
 
 ![Search result image rendered from the Food Truck sample](images/search.jpg)
 
 Each export comes with review images. Left: the safe area as a dotted line (content spilling out of it gets a red box). Right: everything outside the safe area darkened, since devices crop it and the App Store lays the app name over it.
 
 ![Safe area review images of the header](images/header-safe-area.jpg)
-
-Screenshots start from raw screens like these (iPhone 6.9-inch, 1320×2868). The skill puts each into Apple's bezel with a caption above it and exports every size you need (here 6.9-inch and 6.3-inch). The framed results are the screenshots at the top of this page.
-
-![The three raw screens of the sample: Truck, Donuts, Orders](images/raw-screens.jpg)
 
 ## Install
 
@@ -38,7 +40,7 @@ claude plugin install app-store-assets@app-store-assets
 - **macOS only.** Images are rendered with headless Google Chrome from `/Applications`, bezel DMGs are opened with `hdiutil`, and screens are captured with the iOS Simulator (`xcrun simctl`).
 - Python 3.9 or later with [Pillow](https://pypi.org/project/Pillow/) (tested with Python 3.10 and Pillow 10.2). The `python3` that comes with Xcode has no Pillow: `python3 -m pip install --user Pillow`.
 - Google Chrome, Chromium, or Playwright's Chromium. If none is found, put the path in `"chrome"` in the config.
-- Xcode, when the app's code is at hand: to check whether the app runs on iPad, to draw screens from SwiftUI code, and to take screenshots together in the Simulator. Not needed for header and search result images, or when you bring your own screenshots.
+- Xcode, when the app's code is at hand: to check whether the app runs on iPad, to draw screens from SwiftUI code, and to capture the app's screens together in the Simulator. Not needed for header and search result images, or when you bring your own screen captures.
 - A network connection, to download bezels and to survey other apps' headers.
 
 ## Use
@@ -58,7 +60,7 @@ Or call a skill by name:
 
 Claude asks before it starts (which devices, where the working folder goes, which captions), then writes a `config.json` and renders from it. Both skills share one working folder (by default `~/Desktop/<AppName>_v<version>_store/`, with `source/` for assets and the config and `store_assets/` for the output) and one `config.json`, so a later release starts from the previous one.
 
-Raw screenshots (the screens before framing) come from one of three places, picked per screen:
+The app's screens (the images that go into the bezel) come from one of three places, picked per screen:
 
 1. **Drawn from code.** With the code at hand, Claude reads it and builds the real screens with made-up data. Guides exist for SwiftUI and Flutter apps.
 2. **Your own images.** Checked for size, aspect ratio and transparency before use.
@@ -108,7 +110,7 @@ The downloaded images belong to other developers. They stay in your working fold
 - **No video.** Headers and search results may also be short videos, and screenshots can come with app previews; this plugin makes still images only.
 - **Portrait screenshots only**, for iPhone and iPad. iPhone Duo is not supported yet. No Mac, Apple Watch, Apple TV or Apple Vision Pro screenshots.
 - **The bezel stays as Apple ships it**, following Apple's marketing guidelines: devices are not tilted, cropped, overlapped or covered with text, and captions go outside the device.
-- Drawing screens from code has guides for SwiftUI and Flutter only. Other apps use their own screenshots or the Simulator.
+- Drawing screens from code has guides for SwiftUI and Flutter only. Other apps use their own screen captures or the Simulator.
 - Claude does not tap through your app to reach screens. When screens come from the Simulator, you bring them up.
 - Header and search result images are checked against Apple's template safe area only. Check the final look in the App Store Connect preview.
 
@@ -126,8 +128,6 @@ plugins/app-store-assets/
   examples/                                example configs, and sample/ (the Food Truck sample)
 images/                                    images used in this README
 ```
-
-Japanese README: [README.ja.md](README.ja.md)
 
 ## Trademarks and the sample
 

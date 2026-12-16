@@ -10,6 +10,19 @@
   background: radial-gradient(ellipse calc(var(--safe-w) * 0.42) calc(var(--safe-h) * 0.85) at 50% 50%,
     rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0.12) 55%, transparent 100%);
 }
-.safe .logo {
+/* The truck and the app name side by side (lockup.html). The pair uses about 89% of the safe area width.
+   --mark is the truck's width: 28% of the safe area width, but never wider than the image (600px), so it is not enlarged.
+   The name gets the rest of the width; 5.04 is the width of "Food Truck" per 1px of font size in the default font */
+.safe .lockup {
+  --mark: min(600px, calc(var(--safe-w) * 0.28));
+  display: flex; align-items: center; gap: calc(var(--mark) * 0.117); white-space: nowrap;
+}
+.safe .lockup .mark {
+  width: var(--mark); height: auto;
   filter: drop-shadow(0 calc(var(--w) * 0.006) calc(var(--w) * 0.01) rgba(30, 20, 90, 0.45));
+}
+.safe .lockup .name {
+  font-weight: 700; line-height: 1; color: var(--text);
+  font-size: calc((var(--safe-w) * 0.89 - var(--mark) * 1.117) / 5.04);
+  text-shadow: 0 calc(var(--w) * 0.004) calc(var(--w) * 0.01) rgba(30, 20, 90, 0.45);
 }

@@ -41,8 +41,7 @@
   ],
   "creatives": {
     "header": {
-      "logo": "logo.png",
-      "logo_size": 0.9,
+      "content_html": "lockup.html",
       "background_html": "creative_backdrop.html",
       "content_css": "creative.css",
       "glows": [
@@ -50,8 +49,7 @@
       ]
     },
     "search": {
-      "logo": "logo.png",
-      "logo_size": 0.85,
+      "content_html": "lockup.html",
       "background_html": "creative_backdrop.html",
       "content_css": "creative.css",
       "glows": [

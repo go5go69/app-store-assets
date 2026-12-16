@@ -28,7 +28,7 @@ Scripts, templates, the spec summary and example configs are in the plugin root,
 
 1. **Check and ask first** (below)
 2. **Survey popular apps in the same genre** ("Survey" below)
-3. From the survey and the "Composition types", **propose 2–3 options for the user to choose from**. Mix options that follow the genre's common type with ones that deliberately break from it to stand out. For each, give what goes in the center, what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area** ("What goes where" below). How to ask: "When the user has to choose" below
+3. From the survey and the "Composition types", **propose 2–3 options for the user to choose from**. Mix options that follow the genre's common type with ones that deliberately break from it to stand out. For each, give what goes in the center (which logo: the wordmark, a mark with the wordmark, or the app name set in text; never the app icon as is, see "Check and ask first"), what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area** ("What goes where" below). How to ask: "When the user has to choose" below
 4. Write the config, export, and check the review images
 5. Hand over to the user (output location, where to upload, what to check)
 
@@ -42,7 +42,13 @@ Scripts, templates, the spec summary and example configs are in the plugin root,
 ## Check and ask first
 Settle these before starting. Finding out later means redoing work.
 
-- **Assets**: is there a logo (transparent PNG or SVG; a PNG large enough not to look rough when enlarged to the safe area width, 1646–2168px)? If not, use a short phrase (the app name or a tagline). Brand colors, fonts (OTF/TTF), and art, icons or UI parts usable outside? If the app's repository is at hand, look there
+- **Assets**: is there a logo (transparent PNG or SVG; a PNG large enough not to look rough when enlarged to the safe area width, 1646–2168px)? Brand colors, fonts (OTF/TTF), and art, icons or UI parts usable outside? If the app's repository is at hand, look there
+  - **A logo here means a wordmark (the app name as lettering), or a mark together with the wordmark. Do not use the app icon as is (the rounded square, or the square artwork it is cut from) as the logo**, even if it is the only image there is. The App Store shows the icon right below the header, so the same picture would appear twice ("Composition types")
+  - When the user has only the app icon, say so, and let the user choose how to go on (with the question tool, like the composition):
+    - Set the app name in text with `title` (the font and colors from the brand, or the default font). This works with any icon
+    - If the icon's symbol or mascot can be taken out of its square, put it, without the square, above or beside the app name set in text. Beside: write the pair in `content_html` (the worked sample does this; its `lockup.html` and `creative.css`). Above: the symbol in `logo` and the app name in `title`. Ask first whether the user has the symbol alone (a transparent PNG or SVG, or a design file to export it from). Cutting it out of the icon image works only for a flat symbol on a plain background; show the result to the user before using it
+    - Have the user prepare a wordmark first, then come back
+  - If there is neither a logo nor an icon, use a short phrase (the app name or a tagline) with `title`
 - **Genre**: the App Store Connect category (used for the survey). For a published app, it can be looked up from the app ID
 - **Slots to make**: by default, the header and search result, 2 images ("Config" below)
 - **Current specs**: `${CLAUDE_PLUGIN_ROOT}/references/specs.md` is what was true when it was checked (the date is in its heading). Within 30 days of that date, no need to recheck. Past that, check the official pages for changes in sizes, formats and safe areas, and tell the user what differs. Do not edit the plugin's files (specs.md, `render.py`)
@@ -75,7 +81,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/fetch_headers.py" --genre <genre ID> --ou
 Classified from the top 30 free apps in 11 genres (games overall, casual and puzzle games, entertainment, photo & video, health & fitness, productivity, lifestyle, shopping, education, finance) in Japan and the US, 2026-12-16: 660 apps looked at, 170 headers (each app counted once per country), 105 of them registered by the developer. The types are named by what fills the outside of the safe area; the shares are of those 105.
 
 - About 3 in 10 of the top apps have a header (Japan 29%, US 35%): about half of the games, about 1 in 7 in finance and lifestyle, and 1 in 10 in Japanese shopping
-- In the safe area: logo only 33, nothing at all 31 (no logo, or the logo outside it), logo with a small picture 23, logo and a short phrase 13, phrase only 5. Only 1 lines up explanatory copy. The App Store shows the app name and icon right below the header, so there is little need to repeat them in it
+- In the safe area: logo only 33, nothing at all 31 (no logo, or the logo outside it), logo with a small picture 23, logo and a short phrase 13, phrase only 5. Only 1 lines up explanatory copy
+- **The app name is normally there; the app icon is not.** Of the 69 with a logo in the safe area, 65 have a wordmark (the app name as designed lettering): wordmark only 44, a mark with the wordmark 15, the icon beside the wordmark 6. The icon itself (the rounded square) appears in 7 of the 105, and only 1 makes it the centerpiece alone. The App Store shows the icon right below the header, so do not repeat it. The marks paired with a wordmark are mostly the symbol or mascot from the icon, taken out of its rounded square
 - By genre, the most frequent type: a scene in games (15 of 36) and the brand color in education (6 of 15) and health & fitness (4 of 12); with these small counts, read them as tendencies. Entertainment tiles its titles, and photo & video uses photos
 
 | Type | Share | Center (safe area) | Outside | Suits |
@@ -117,11 +124,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render.py" config.json --only creatives
 
 - The basic approach is to make the header (`header`, 3840×1646) and search result (`search`, 3840×2560) **separately**. `universal` (5244×2950), one image for both, has the narrowest safe area; do not use it without a particular reason
 - Inside the safe area:
-  - `logo` (an image; transparent PNG or SVG) or `title` (a phrase; `**emphasis**` uses the accent color). Normally use only one of them
+  - `logo` (an image; transparent PNG or SVG; a wordmark, a mark with the wordmark, or a mark alone to go with `title`; not the app icon) or `title` (a phrase or the app name; `**emphasis**` uses the accent color). Normally use only one of them. The exception is a mark alone in `logo` with the app name in `title`: the mark is drawn above the name. To put the mark beside the name, use `content_html` instead (as the worked sample does)
   - The logo's size is `logo_size` (a number above 0 up to 1; default 1). The logo is fitted, keeping its aspect ratio, into a box of that fraction of the safe area's width and height (a wide logo gets that fraction of the width, a tall one of the height). Together with `title` etc., up to the remaining height. Header and search result can differ (e.g. `"header": {"logo": "logo.png", "logo_size": 0.9}`, `"search": {"logo": "logo.png", "logo_size": 0.75}`). Record the size chosen here in the config. Do not set the size in CSS
   - Small images are also enlarged to fit the box, so when drawn larger than the original, `render.py` prints `Note: the logo image (W×H) is enlarged about N.Nx and may look blurry. …` (at any `logo_size`). **Then tell the user it may look blurry.** If there is a larger image or an SVG, swap it in. If not, let the user decide whether to reduce `logo_size` or use it as is (an SVG does not blur when enlarged, so there is no warning)
   - `title` is **not wrapped automatically**. Write `\n` where it should break (e.g. `"title": "A short phrase\nin two lines"`). With text only (no `logo`, `icon` or `subtitle`), **up to 7 full-width (CJK) characters or roughly 15 lowercase Latin letters per line, 2 lines** fit in the safe area (the same for header, search result and `universal`; the size follows the slot's safe area). Longer lines stick out, so break at a natural point or shorten. A `title` together with `logo` or `subtitle` is smaller, up to 10 full-width characters or roughly 20 lowercase Latin letters per line
-  - `icon` and `subtitle` appear only when written. Not shown by default (for the reason in "Composition types")
+  - `icon` and `subtitle` appear only when written. Not shown by default. `icon` is a small image with rounded corners above the `title`; putting the app icon there gives the icon-beside-the-name layout, which only 6 of the 105 surveyed use (the icon is shown right below the header). Do not set it unless the user asks for that layout
   - For elaborate content, replace it with `content_html` (an HTML fragment)
 - Art and decoration outside the safe area: `background_html` (an HTML fragment laid over the whole image, behind the safe area). Set size and position in `content_css`
 - CSS goes in `content_css`. In `background_html`, `content_html` and `content_css`, `{{BASE}}` becomes the URL of the config's folder. **It has no trailing `/`**, so write the `/` yourself: `{{BASE}}/art/bg.png`, `url({{BASE}}/art/bg.png)` (`{{BASE}}art/…` does not load the image)
@@ -144,6 +151,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render.py" config.json --only creatives
 ## Check
 - `_preview_<slot>_safe_area.png`: a scaled-down image with the safe area as a dotted line. If content of the safe area (elements inside `.safe`) sticks out, it gets a red box. Overflow is also reported in `render.py`'s output as `Note: content spills out of the safe area (…)` (the exit code stays 0)
 - `_preview_<slot>_safe_only.png`: a scaled-down image with the outside of the safe area darkened. **Check that what stays bright alone tells what the app is.** Also check that nothing in the dark outside would be a problem if cut
+- **Check that the center is not the app icon** (a rounded square with the same picture as the icon). If it is, go back to the options under Assets in "Check and ask first"
 - The final look is checked in the preview in App Store Connect after uploading (per device, orientation and language). Before that, only the safe area is known
 
 ## Hand over and upload

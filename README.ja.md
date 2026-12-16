@@ -1,12 +1,14 @@
 # app-store-assets
 
+[English](README.md) | 日本語
+
 **App Store のスクリーンショットを Apple 公式のベゼル(端末の枠)に入れて書き出し、製品ページのヘッダと検索結果の画像も作ります。どれも App Store Connect が求めるピクセル数どおりです。**
 
 ![Food Truck の作例から書き出した iPhone 6.9 インチのスクリーンショット 3 枚。それぞれ Apple のベゼルに入れ、上に見出しを置いたもの](images/screenshots.jpg)
 
 ![Food Truck の作例から書き出した製品ページのヘッダ](images/header.jpg)
 
-アプリのコードか手持ちのスクリーンショットを Claude Code に渡し、見出しを選べば、そのままアップロードできる PNG ができます。大きさはすべて検査され、透過は含まず、ベゼルを傾けたり文字で覆ったりもしません。ヘッダと検索結果の画像は、ロゴと色があれば作れます。
+アプリのコードか、手持ちの画面の画像を Claude Code に渡し、見出しを選べば、そのままアップロードできる PNG ができます。大きさはすべて検査され、透過も含みません。ベゼルを傾けたり、文字で覆ったりもしません。ヘッダと検索結果の画像は、ロゴと色があれば作れます。
 
 > **ステータス: v0.1**
 > 2 つのスキルを持つ Claude Code のプラグインです。対象は iOS アプリで、macOS で動きます。このページの画像は、同梱の作例(Apple のサンプルコード Food Truck をもとにしたもの)から書き出しました。
@@ -15,17 +17,17 @@
 
 上の 2 枚は、作例から書き出したスクリーンショット(iPhone 6.9 インチ、1 枚 1320×2868 を横に並べたもの)と、製品ページのヘッダです。
 
-ヘッダ(3840×1646)と検索結果(3840×2560)です。作例のロゴ、ドーナツのイラスト、色から書き出しました。
+このスクリーンショットは、下の 3 つの画面から作りました。下は、アプリの画面をそのまま画像にしたものです(iPhone 6.9 インチ、1320×2868)。スキルは、これを 1 枚ずつ Apple のベゼルに入れ、上に見出しを置いて、必要な大きさ(この作例では 6.9 インチと 6.3 インチ)ごとに書き出します。
+
+![作例のアプリの画面 3 つ(ベゼルに入れる前): Truck、Donuts、Orders](images/raw-screens.jpg)
+
+下は検索結果(3840×2560)の画像です。ページの上のヘッダ(3840×1646)と同じく、作例のトラックのイラスト、アプリ名、ドーナツのイラスト、色から書き出しました。アプリのアイコンは使っていません。App Store がヘッダのすぐ下に出すためです。
 
 ![Food Truck の作例から書き出した検索結果の画像](images/search.jpg)
 
-書き出すたびに、確認用の画像も一緒にできます。左はセーフエリアを点線で示したもので、はみ出した中身には赤い枠が付きます。右はセーフエリアの外を暗くしたものです。外側は端末によって切り取られ、App Store がアプリ名を重ねて表示するため、外側が見えなくても伝わるかをここで確かめます。
+書き出すたびに、確認用の画像も一緒にできます。左はセーフエリアを点線で示したもので、セーフエリアからはみ出した中身には赤い枠が付きます。右はセーフエリアの外を暗くしたものです。外側は端末によって切り取られ、App Store がアプリ名を重ねて表示するため、外側が見えなくても伝わるかをここで確かめます。
 
 ![ヘッダのセーフエリアの確認用画像](images/header-safe-area.jpg)
-
-スクリーンショットは、次のような枠に入れる前の画面(iPhone 6.9 インチ、1320×2868)から作ります。スキルがそれぞれを Apple のベゼルに入れ、上に見出しを置いて、必要な大きさ(この作例では 6.9 インチと 6.3 インチ)ごとに書き出します。ベゼルに入れたあとの画像が、このページの冒頭のスクリーンショットです。
-
-![作例の 3 つの画面: Truck、Donuts、Orders](images/raw-screens.jpg)
 
 ## インストール
 
@@ -39,7 +41,7 @@ claude plugin install app-store-assets@app-store-assets
 - **macOS 専用です。** 画像の書き出しには `/Applications` に入っている Google Chrome をヘッドレスで使い、ベゼルの DMG は `hdiutil` で開き、画面の撮影には iOS シミュレータ(`xcrun simctl`)を使います。
 - Python 3.9 以上と [Pillow](https://pypi.org/project/Pillow/)。Python 3.10 と Pillow 10.2 で動作を確かめています。Xcode に付いてくる `python3` には Pillow が入っていないので、`python3 -m pip install --user Pillow` で入れてください。
 - Google Chrome、Chromium、または Playwright の Chromium。見つからないときは、設定ファイルの `"chrome"` にパスを書きます。
-- Xcode。アプリのコードが手元にあるときに、iPad で動くアプリかを調べる、SwiftUI のコードから画面を描く、シミュレータで一緒に撮る、の 3 つで使います。ヘッダと検索結果の画像だけを作るときや、自分で用意したスクリーンショットを使うときは要りません。
+- Xcode。アプリのコードが手元にあるときに、iPad で動くアプリかを調べる、SwiftUI のコードから画面を描く、シミュレータで一緒に撮る、の 3 つで使います。ヘッダと検索結果の画像だけを作るときや、自分で用意した画面の画像を使うときは要りません。
 - ネットワーク。ベゼルのダウンロードと、ほかのアプリのヘッダの下調べで使います。
 
 ## 使い方
@@ -57,9 +59,9 @@ claude plugin install app-store-assets@app-store-assets
 | `/app-store-assets:screenshots` | スクリーンショット。アプリの画面を Apple の iPhone / iPad のベゼルに入れ、端末の外に見出しを置く。iPhone の 6.9・6.5・6.3・6.1 インチと iPad の 13 インチ |
 | `/app-store-assets:creative-assets` | 製品ページのヘッダ(3840×1646)と検索結果(3840×2560)の画像、または両方に使える 1 枚(5244×2950)。iOS 27 以降で表示される |
 
-Claude は始める前に、対象の端末、作業フォルダの場所、見出しの文言などを確かめてから、`config.json` を書いて書き出します。作業フォルダと `config.json` は 2 つのスキルで共通です。作業フォルダは、既定では `~/Desktop/<アプリ名>_v<バージョン>_store/` で、素材と設定を `source/` に、書き出した画像を `store_assets/` に置きます。次のリリースでは、前回の設定から始められます。
+Claude は始める前に、対象の端末、作業フォルダの場所、見出しの文言などを確かめてから、`config.json` を書き、そこから画像を書き出します。作業フォルダと `config.json` は 2 つのスキルで共通です。作業フォルダは、既定では `~/Desktop/<アプリ名>_v<バージョン>_store/` で、素材と設定を `source/` に、書き出した画像を `store_assets/` に置きます。次のリリースでは、前回の設定から始められます。
 
-枠に入れる前の画面は、次の 3 つのどれかで用意します。画面ごとに変えてもかまいません。
+ベゼルに入れるアプリの画面は、次の 3 つのどれかで用意します。画面ごとに変えてもかまいません。
 
 1. **コードから描く。** コードが手元にあれば、Claude がコードを読み、架空のデータで実際の画面を組み立てます。手順書があるのは SwiftUI と Flutter のアプリです。
 2. **手持ちの画像を使う。** 大きさ、縦横比、透過を検査してから使います。
@@ -92,11 +94,11 @@ python3 "$PLUGIN/scripts/render.py" config.json --only slides
 
 ## ベゼル
 
-Apple の端末のベゼルは [Apple Design Resources](https://developer.apple.com/design/resources/) で配られていて、その許諾(Apple Design Resources License)では再配布が認められていません。そのため、このプラグインにはベゼルを入れていません。利用者が自分で `scripts/fetch_bezels.sh <DMG の名前> --accept-license` を実行してダウンロードします(例: `Bezel-iPhone-18`、`"Bezel-iPad-Pro-(M5)"`)。`--accept-license` を付けることは、**あなた自身が**その許諾に同意したことを表します。Claude が代わりに実行するときは、先に確認します。
+Apple の端末のベゼルは [Apple Design Resources](https://developer.apple.com/design/resources/) で配られていて、その許諾(Apple Design Resources License)では再配布が認められていません。そのため、このプラグインにはベゼルを入れていません。利用者が自分で `scripts/fetch_bezels.sh <DMG の名前> --accept-license` を実行してダウンロードします。DMG の名前は、たとえば `Bezel-iPhone-18` や `"Bezel-iPad-Pro-(M5)"` です。`--accept-license` を付けることは、**あなた自身が**その許諾に同意したことを表します。Claude が代わりに実行するときは、先に確認します。
 
-許諾が認めているのは、Apple のプラットフォーム向けのアプリのモックアップを作り、それを画像で見せることです。ベゼルのファイルを、リポジトリや配布するものに入れないでください。
+許諾が認めているのは、Apple のプラットフォーム向けアプリのモックアップを作り、それを画像で見せることです。ベゼルのファイルを、リポジトリや配布するものに入れないでください。
 
-ベゼルと小さなキャッシュは `~/Library/Application Support/app-store-assets/`(`bezels/` と `cache/`)に置かれ、Mac の中のすべてのプロジェクトで共有します。別の場所にするときは、環境変数 `APP_STORE_ASSETS_HOME` を設定します。何が入っているかは `fetch_bezels.sh --list` で見られます。
+ベゼルと小さなキャッシュは `~/Library/Application Support/app-store-assets/`(`bezels/` と `cache/`)に置かれ、その Mac のすべてのプロジェクトで共有します。別の場所にするときは、環境変数 `APP_STORE_ASSETS_HOME` を設定します。何が入っているかは `fetch_bezels.sh --list` で見られます。
 
 ## ヘッダの下調べ
 
@@ -128,11 +130,9 @@ plugins/app-store-assets/
 images/                                    この README の画像
 ```
 
-English README: [README.md](README.md)
-
 ## 商標と作例について
 
-このプロジェクトは Apple が作ったものでも、推奨・後援するものでもなく、Apple とは関係がありません。Apple、App Store、iPhone、iPad、Xcode などの Apple の名称は Apple Inc. の商標で、ここでは、プラグインが何を対象にしているかを示すためだけに使っています。
+このプロジェクトは Apple が作ったものでも、推奨・後援するものでもなく、Apple とは関係がありません。Apple、App Store、iPhone、iPad、Xcode などの Apple の名称は、Apple Inc. の商標です。ここでは、プラグインが何を対象にしているかを示すためだけに使っています。
 
 作例とこのページの画像は、Apple のサンプルコード Food Truck(MIT License、© 2023 Apple Inc.)をもとにしています。Food Truck は App Store にあるアプリではなく、これらの画像も Apple のストアの画像ではありません。出どころ、ライセンス、変えたところは [`plugins/app-store-assets/examples/sample/NOTICE.md`](plugins/app-store-assets/examples/sample/NOTICE.md) にあります。
 
