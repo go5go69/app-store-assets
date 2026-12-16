@@ -1,0 +1,77 @@
+{
+  "output_dir": "../store_assets",
+  "lang": "en",
+  "_lang": "Headline language: a tag like en, ja, zh-Hans, zh-Hant or ko. It picks the fallback font and the line-break rules. Leave it out to guess from the headlines",
+  "sizes": [
+    "6.9",
+    "6.3"
+  ],
+  "bezels": {
+    "6.9": "iPhone 18 Pro Max - Silver - Portrait.png",
+    "6.3": "iPhone 18 Pro - Silver - Portrait.png"
+  },
+  "style": {
+    "colors": {
+      "background": "#0B0B0F",
+      "text": "#FFFFFF",
+      "subtext": "rgba(255,255,255,0.74)",
+      "accent": "#F97316"
+    },
+    "glows": [
+      {
+        "x": "12%",
+        "y": "8%",
+        "color": "rgba(92,64,170,0.55)",
+        "size": "34%"
+      },
+      {
+        "x": "95%",
+        "y": "40%",
+        "color": "rgba(120,48,120,0.45)",
+        "size": "26%"
+      },
+      {
+        "x": "8%",
+        "y": "58%",
+        "color": "rgba(140,70,20,0.40)",
+        "size": "24%"
+      },
+      {
+        "x": "75%",
+        "y": "88%",
+        "color": "rgba(130,24,40,0.45)",
+        "size": "34%"
+      }
+    ],
+    "fonts": {
+      "bold": "fonts/YourFont-Bold.otf",
+      "regular": "fonts/YourFont-Regular.otf"
+    }
+  },
+  "slides": [
+    {
+      "name": "whats_new",
+      "html": "whats_new.html",
+      "_note": "A one-off notice slide without a device. Delete it if you do not need it. To restyle a slide that keeps the device, use screenshot + style / background_html / extra_css"
+    },
+    {
+      "name": "core",
+      "screenshot": "raw/core.png",
+      "title": "The core experience\n**in a few words**",
+      "subtitle": "What this screenshot shows, in one line"
+    },
+    {
+      "name": "second",
+      "screenshot": "raw/second.png",
+      "title": "The second\n**highlight**",
+      "subtitle": "Search results show the first 3 screenshots"
+    },
+    {
+      "name": "third",
+      "screenshot": "raw/third.png",
+      "title": "The third\n**highlight**",
+      "subtitle": "**Emphasis** uses the accent color"
+    }
+  ],
+  "_ipad": "If iPad is required, add \"ipad13\" to sizes and \"ipad13\": \"iPad Pro (M5) 13\\\" - Silver - Portrait.png\" to bezels, then swap in iPad screenshots with each slide's by_size"
+}

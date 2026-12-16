@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "AppBold"; src: url("{{FONT_BOLD}}"); font-weight: 700; }
+  @font-face { font-family: "AppRegular"; src: url("{{FONT_REGULAR}}"); font-weight: 400; }
+  :root {
+    --w: {{W}}px; --h: {{H}}px;
+    --safe-x: {{SAFE_X}}px; --safe-y: {{SAFE_Y}}px; --safe-w: {{SAFE_W}}px; --safe-h: {{SAFE_H}}px;
+    --text: {{TEXT}}; --subtext: {{SUBTEXT}}; --accent: {{ACCENT}};
+    /* Scale of the default sizes: 1 for the header's safe area, adjusted to each frame's safe area (render.py's content_scale) */
+    --scale: {{SCALE}};
+    /* Size of the box the logo fits in, as a share of the safe area width and height (logo_size in the config) */
+    --logo-size: {{LOGO_SIZE}};
+  }
+  html, body { margin: 0; padding: 0; }
+  /* The background covers the whole image (how much is visible depends on the device and orientation) */
+  body {
+    width: var(--w); height: var(--h); overflow: hidden; position: relative;
+    background-color: {{BG}};
+    background-image: {{GLOWS}};
+    color: var(--text);
+    font-family: "AppBold", {{FONT_FALLBACK}};
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Only what must be seen (logo, tagline) goes inside the ART SAFE AREA of Apple's template. The outside may be cropped,
+     and the App Store overlays the app name and Get button near the bottom. Artwork that may be cut off goes in
+     .backdrop (full size; it may cross the safe area) */
+  .backdrop { position: absolute; inset: 0; overflow: hidden; }
+  .safe {
+    position: absolute; left: var(--safe-x); top: var(--safe-y);
+    width: var(--safe-w); height: var(--safe-h);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; box-sizing: border-box;
+  }
+  .safe .icon {
+    width: calc(220px * var(--scale)); height: calc(220px * var(--scale));
+    border-radius: calc(50px * var(--scale)); margin-bottom: calc(48px * var(--scale));
+  }
+  /* The logo keeps its aspect ratio inside a box of --logo-size times the safe area width and height (logo_size in the
+     config; default 1 = all of it), and only the height left by other content (title, etc.).
+     Drawn larger than its natural size it may look blurry (the preview render measures the scale and render.py reports it) */
+  .safe .logo {
+    flex: 1 1 0; min-height: 0; object-fit: contain;
+    width: calc(var(--safe-w) * var(--logo-size)); max-height: calc(var(--safe-h) * var(--logo-size));
+  }
+  /* The title is bold (also without font files, like the slide.html headline).
+     It breaks only at \n (<br>) in the config and never wraps on its own. Too long a title spills out of the safe area
+     and gets a red outline in the preview image */
+  .safe .title {
+    margin: 0; font-size: calc(150px * var(--scale)); font-weight: 700; line-height: 1.2; letter-spacing: 0.02em;
+    white-space: nowrap; line-break: strict;
+  }
+  /* Text only: sized so 7 full-width (CJK) characters per line, 2 lines, fit the safe area (roughly 15 lowercase Latin letters per line) */
+  .safe .title.solo { font-size: calc(230px * var(--scale)); }
+  .safe .subtitle {
+    margin: calc(40px * var(--scale)) 0 0; font-family: "AppRegular", {{FONT_FALLBACK}};
+    font-size: calc(64px * var(--scale)); line-height: 1.5; color: var(--subtext); line-break: strict;
+  }
+  /* Korean wraps at spaces, not inside words */
+  :lang(ko) .safe .subtitle { word-break: keep-all; }
+  .hl { color: var(--accent); }
+  .safe-guide {
+    display: {{SHOW_SAFE}}; position: absolute;
+    left: var(--safe-x); top: var(--safe-y); width: var(--safe-w); height: var(--safe-h);
+    outline: 10px dashed rgba(0, 255, 160, 0.9); pointer-events: none;
+  }
+  {{EXTRA_CSS}}
+</style>
+</head>
+<body>
+  <div class="backdrop">
+    {{BACKGROUND_HTML}}
+  </div>
+  <div class="safe">
+    {{CONTENT}}
+  </div>
+  <div class="safe-guide"></div>
+  <script>
+    // In the preview image, outline in red the elements that spill out of the safe area.
+    // Their names also go in <html data-overflow="…">, and render.py reports them
+    if ("{{SHOW_SAFE}}" === "block") {
+      const check = () => {
+        const safe = document.querySelector(".safe").getBoundingClientRect();
+        const over = new Set();
+        const names = [];
+        for (const el of document.querySelectorAll(".safe *")) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.left < safe.left - 1 || r.top < safe.top - 1 || r.right > safe.right + 1 || r.bottom > safe.bottom + 1) {
+            el.style.outline = "12px solid #ff2d55";
+            over.add(el);
+            if (over.has(el.parentElement)) continue;  // name only the outer element (not the emphasis inside a title, etc.)
+            const name = (typeof el.className === "string" && el.className.trim().split(/\s+/)[0]) || el.tagName.toLowerCase();
+            if (!names.includes(name)) names.push(name);
+          }
+        }
+        document.documentElement.dataset.overflow = names.join(" ");
+        // How much each logo image is scaled from its natural size ("width x height @ scale", space separated). SVGs stay sharp, so they are skipped
+        const logos = [];
+        for (const img of document.querySelectorAll(".safe img.logo")) {
+          if (!img.naturalWidth || /\.svg(?:[?#]|$)/i.test(img.currentSrc || img.src)) continue;
+          const r = img.getBoundingClientRect();
+          const fx = r.width / img.naturalWidth, fy = r.height / img.naturalHeight;
+          const fit = getComputedStyle(img).objectFit;
+          const scale = fit === "contain" ? Math.min(fx, fy) : fit === "scale-down" ? Math.min(1, fx, fy) : fit === "none" ? 1 : Math.max(fx, fy);
+          logos.push(`${img.naturalWidth}x${img.naturalHeight}@${scale.toFixed(2)}`);
+        }
+        document.documentElement.dataset.logo = logos.join(" ");
+      };
+      // Measure once images (logo, etc.) and fonts have loaded
+      window.addEventListener("load", () => document.fonts.ready.then(check));
+    }
+  </script>
+</body>
+</html>

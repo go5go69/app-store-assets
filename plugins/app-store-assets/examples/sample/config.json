@@ -1,0 +1,62 @@
+{
+  "_note": "Sample based on Food Truck (Apple sample code, MIT). Copy this folder as the source/ folder of a working folder before rendering; output goes to store_assets/ one level up. Source and license: NOTICE.md",
+  "output_dir": "../store_assets",
+  "sizes": ["6.9", "6.3"],
+  "bezels": {
+    "6.9": "iPhone 18 Pro Max - Silver - Portrait.png",
+    "6.3": "iPhone 18 Pro - Silver - Portrait.png"
+  },
+  "style": {
+    "colors": {
+      "background": "#2B2870",
+      "text": "#FFFFFF",
+      "subtext": "rgba(255,255,255,0.78)",
+      "accent": "#3EE8D8"
+    },
+    "glows": [
+      {"x": "15%", "y": "10%", "color": "rgba(150,150,240,0.55)", "size": "38%"},
+      {"x": "92%", "y": "45%", "color": "rgba(224,123,176,0.35)", "size": "28%"},
+      {"x": "20%", "y": "85%", "color": "rgba(62,232,216,0.25)", "size": "30%"}
+    ]
+  },
+  "slides": [
+    {
+      "name": "truck",
+      "screenshot": "raw/truck.png",
+      "title": "Your whole truck\non **one screen**",
+      "subtitle": "Orders, forecast and donuts at a glance"
+    },
+    {
+      "name": "donuts",
+      "screenshot": "raw/donuts.png",
+      "title": "Every donut\non **your menu**",
+      "subtitle": "From sweet to salty to spicy"
+    },
+    {
+      "name": "orders",
+      "screenshot": "raw/orders.png",
+      "title": "Keep up with\n**every order**",
+      "subtitle": "New orders appear as they come in"
+    }
+  ],
+  "creatives": {
+    "header": {
+      "logo": "logo.png",
+      "logo_size": 0.9,
+      "background_html": "creative_backdrop.html",
+      "content_css": "creative.css",
+      "glows": [
+        {"x": "50%", "y": "50%", "color": "rgba(150,150,240,0.45)", "size": "40%"}
+      ]
+    },
+    "search": {
+      "logo": "logo.png",
+      "logo_size": 0.85,
+      "background_html": "creative_backdrop.html",
+      "content_css": "creative.css",
+      "glows": [
+        {"x": "50%", "y": "50%", "color": "rgba(150,150,240,0.45)", "size": "40%"}
+      ]
+    }
+  }
+}

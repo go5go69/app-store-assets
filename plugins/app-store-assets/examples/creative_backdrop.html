@@ -1,0 +1,15 @@
+<!-- Sample background_html (made-up content). It is laid over the whole image (inside .backdrop), behind the safe area.
+     Just blank "cards" scattered around, so it works wherever it is cropped. Replace them with your app's artwork and parts.
+     Positions are in %, and sizes are shares of --w in creative.css, so the header and search images can share this fragment.
+     For images, write <img src="{{BASE}}/art.png"> ({{BASE}} becomes the URL of the config's folder. It has no trailing /,
+     so put a / after {{BASE}}; {{BASE}}art.png does not load) -->
+<div class="card" style="--x: 6%; --y: 22%; --r: -14deg"></div>
+<div class="card hot" style="--x: 19%; --y: 74%; --r: 9deg"></div>
+<div class="card" style="--x: 31%; --y: 12%; --r: 6deg"></div>
+<div class="card" style="--x: 43%; --y: 92%; --r: -8deg"></div>
+<div class="card hot" style="--x: 60%; --y: 6%; --r: -5deg"></div>
+<div class="card" style="--x: 71%; --y: 86%; --r: 12deg"></div>
+<div class="card" style="--x: 83%; --y: 24%; --r: 16deg"></div>
+<div class="card hot" style="--x: 95%; --y: 70%; --r: -10deg"></div>
+<!-- Darken just around what must be seen (logo, tagline), so it stays readable over the artwork -->
+<div class="shade"></div>

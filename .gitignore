@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+# Apple のベゼルは再配布できない。リポジトリに入れない
+bezels/
+*.dmg

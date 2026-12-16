@@ -1,0 +1,57 @@
+{
+  "_note": "To make only the header and search images, save this as config.json and put creative_backdrop.html and creative.css (samples in examples/) in the same folder; it renders as is. If you already have a screenshot config.json, add just creatives to it (output_dir, lang and style are shared). Inside the safe area put either logo or title (icon and subtitle appear only when given). Outside artwork goes in background_html",
+  "_fonts": "Only if you have font files (OTF/TTF), add \"fonts\": {\"bold\": \"fonts/<bold>.otf\", \"regular\": \"fonts/<regular>.otf\"} to style. Otherwise leave it out (titles use the language's default system font, in bold)",
+  "output_dir": "../store_assets",
+  "lang": "en",
+  "_lang": "Headline language: a tag like en, ja, zh-Hans, zh-Hant or ko. Leave it out to guess from the titles",
+  "style": {
+    "colors": {
+      "background": "#0B0B0F",
+      "text": "#FFFFFF",
+      "subtext": "rgba(255,255,255,0.74)",
+      "accent": "#F97316"
+    }
+  },
+  "creatives": {
+    "header": {
+      "_note": "If you have a logo image (transparent PNG or SVG), write \"logo\": \"logo.png\" instead of title (copy the image into source/ and point to it with a relative path). Set its size with \"logo_size\": 0.8, a share of the safe area (default 1 = all of it)",
+      "title": "Your App",
+      "background_html": "creative_backdrop.html",
+      "content_css": "creative.css",
+      "glows": [
+        {
+          "x": "38%",
+          "y": "30%",
+          "color": "rgba(92,64,170,0.55)",
+          "size": "20%"
+        },
+        {
+          "x": "66%",
+          "y": "80%",
+          "color": "rgba(130,24,40,0.45)",
+          "size": "20%"
+        }
+      ]
+    },
+    "search": {
+      "_note": "title breaks only at \\n (it never wraps on its own). Text only, a line fits about 7 CJK characters or roughly 15 lowercase Latin letters, 2 lines at most",
+      "title": "Short **tagline**\nin two lines",
+      "background_html": "creative_backdrop.html",
+      "content_css": "creative.css",
+      "glows": [
+        {
+          "x": "28%",
+          "y": "28%",
+          "color": "rgba(92,64,170,0.55)",
+          "size": "24%"
+        },
+        {
+          "x": "72%",
+          "y": "76%",
+          "color": "rgba(130,24,40,0.45)",
+          "size": "24%"
+        }
+      ]
+    }
+  }
+}

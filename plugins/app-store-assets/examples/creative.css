@@ -1,0 +1,42 @@
+/* Sample content_css. It is appended at the end of the <style> in templates/creative.html.
+
+   Classes:
+     .backdrop          full-size layer holding background_html (behind the safe area)
+     .safe              the safe area. Its content (logo, tagline) is centered both ways
+     .safe .logo        the logo image     .safe .icon      the icon image
+     .safe .title       the title (text only, with no logo, icon or subtitle, it also has .title.solo)
+     .safe .subtitle    the subtitle       .hl              text marked **emphasis**
+   CSS variables:
+     --w  --h                              size of the whole image (px)
+     --safe-x  --safe-y  --safe-w  --safe-h  position and size of the safe area (px)
+     --scale                               scale of the default sizes (1 for the header, about 1.32 for search)
+     --text  --subtext  --accent           the style.colors colors
+
+   Images: url({{BASE}}/art/bg.png) ({{BASE}} is the URL of the config's folder, with no trailing /, so write the /).
+
+   Size things as a share of --w. The header and search images are equally wide (3840px), so one fragment comes out
+   the same size in both. Shares of --h get too large in the taller search image */
+
+.backdrop .card {
+  position: absolute; left: var(--x); top: var(--y);
+  width: calc(var(--w) * 0.10); height: calc(var(--w) * 0.135);
+  border-radius: calc(var(--w) * 0.012);
+  border: calc(var(--w) * 0.0015) solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
+.backdrop .card.hot { border-color: transparent; background: var(--accent); opacity: 0.8; }
+/* Darken just the area around the logo. Sized as shares of the safe area, the ellipse frames the content the same
+   way in the header and search images. The two values are the horizontal and vertical radii (not diameters).
+   To change the strength or size, edit this rule: a later rule with just `.shade { … }` has no effect, because this
+   one (.backdrop .shade) is more specific */
+.backdrop .shade {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse calc(var(--safe-w) * 0.7) calc(var(--safe-h) * 0.75) at 50% 50%,
+    rgba(11, 11, 15, 0.9) 0, rgba(11, 11, 15, 0.6) 52%, transparent 100%);
+}
+
+/* Example of resizing the safe area content (by default a text-only title fits 7 CJK characters or roughly 15 lowercase
+   Latin letters per line, 2 lines). Use it to show a short tagline larger, for example. Overflow gets a red outline in the preview
+.safe .title.solo { font-size: calc(var(--safe-w) * 0.2); }
+*/

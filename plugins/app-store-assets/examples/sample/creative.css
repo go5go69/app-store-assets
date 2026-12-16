@@ -1,0 +1,15 @@
+/* content_css for the Food Truck sample. Donut sizes are ratios of --w, so the header and search result images get the same size */
+.backdrop .donut {
+  position: absolute; left: var(--x); top: var(--y);
+  width: calc(var(--w) * 0.085 * var(--s));
+  transform: translate(-50%, -50%) rotate(var(--r));
+  filter: drop-shadow(0 calc(var(--w) * 0.004) calc(var(--w) * 0.006) rgba(30, 20, 90, 0.35));
+}
+.backdrop .halo {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse calc(var(--safe-w) * 0.42) calc(var(--safe-h) * 0.85) at 50% 50%,
+    rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0.12) 55%, transparent 100%);
+}
+.safe .logo {
+  filter: drop-shadow(0 calc(var(--w) * 0.006) calc(var(--w) * 0.01) rgba(30, 20, 90, 0.45));
+}

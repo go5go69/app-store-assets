@@ -1,0 +1,16 @@
+{
+  "name": "app-store-assets",
+  "owner": {
+    "name": "go5go69"
+  },
+  "metadata": {
+    "description": "Build App Store assets for iOS apps: framed screenshots, product page headers and search result images"
+  },
+  "plugins": [
+    {
+      "name": "app-store-assets",
+      "source": "./plugins/app-store-assets",
+      "description": "Render App Store screenshots (official Apple bezels, exact pixel sizes), product page headers and search result images from a config file"
+    }
+  ]
+}

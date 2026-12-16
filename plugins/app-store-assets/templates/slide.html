@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "AppBold"; src: url("{{FONT_BOLD}}"); font-weight: 700; }
+  @font-face { font-family: "AppRegular"; src: url("{{FONT_REGULAR}}"); font-weight: 400; }
+  :root { --w: {{W}}px; --h: {{H}}px; --u: calc(var(--w) / 100); }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative; width: var(--w); height: var(--h); overflow: hidden;
+    background-color: {{BG}};
+    background-image: {{GLOWS}};
+    color: {{TEXT}};
+    display: flex; flex-direction: column; align-items: center;
+    font-family: "AppBold", {{FONT_FALLBACK}};
+    -webkit-font-smoothing: antialiased;
+  }
+  /* The headline sits outside (above) the device. No text over the device (Apple's marketing guidelines) */
+  /* Fixed headline height, so the device has the same size and position on every slide (2 title lines + 1 subtitle line) */
+  .caption {
+    box-sizing: border-box; width: 100%; flex: none;
+    height: calc(var(--u) * 46);
+    padding: calc(var(--u) * 11) calc(var(--u) * 6) 0;
+    text-align: center;
+  }
+  .title {
+    margin: 0;
+    font-size: calc(var(--u) * 8.6);
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+    font-weight: 700;
+    /* keep-all: Japanese and Korean break only at spaces, \n and punctuation (no effect on Latin text).
+       overflow-wrap: a word longer than the whole line still breaks instead of running off the page */
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .title .hl { color: {{ACCENT}}; }
+  .subtitle {
+    margin: calc(var(--u) * 2.6) 0 0;
+    font-family: "AppRegular", {{FONT_FALLBACK}};
+    font-size: calc(var(--u) * 4.3);
+    line-height: 1.5;
+    color: {{SUBTEXT}};
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .subtitle .hl { color: {{ACCENT}}; font-family: "AppBold", {{FONT_FALLBACK}}; }
+  /* Chinese has no spaces: break between characters, keeping punctuation off the line starts */
+  :lang(zh) .title, :lang(zh) .subtitle { word-break: normal; line-break: strict; }
+  /* Show the whole device: no tilt, no shadow, no cropping */
+  .device-area {
+    flex: 1; min-height: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: calc(var(--u) * 3) 0 calc(var(--u) * 7);
+    box-sizing: border-box;
+  }
+  .device-area img {
+    height: 100%; max-width: 86%;
+    aspect-ratio: {{DEVICE_RATIO}};
+    object-fit: contain;
+  }
+  /* On wider canvases such as iPad, a smaller headline leaves more room for the device */
+  @media (min-aspect-ratio: 2/3) {
+    .caption { height: calc(var(--u) * 27); padding-top: calc(var(--u) * 6); }
+    .title { font-size: calc(var(--u) * 5.8); }
+    .subtitle { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.9); }
+    .device-area { padding: calc(var(--u) * 1) 0 calc(var(--u) * 5); }
+  }
+  /* The per-slide background (background_html) goes behind the headline and the device */
+  .bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .caption, .device-area { position: relative; z-index: 1; }
+{{EXTRA_CSS}}
+</style>
+</head>
+<body class="{{SLIDE_CLASS}}">
+  <div class="bg-layer">{{BACKGROUND_HTML}}</div>
+  <div class="caption">
+    <p class="title">{{TITLE}}</p>
+    <p class="subtitle">{{SUBTITLE}}</p>
+  </div>
+  <div class="device-area"><img src="{{DEVICE}}" alt=""></div>
+  <script>
+    // In languages written with spaces, a word longer than the line would break in the middle. If setting the font
+    // smaller (down to MIN_FIT of its size) makes the longest word fit on one line, do that. If even that is not
+    // enough, keep the size and let the word break. Japanese and Chinese are left alone: they have no spaces, so
+    // their unbreakable runs are whole phrases, not words. The parts made smaller go in <html data-shrunk="…">, the
+    // parts with a broken word in <html data-long-word="…">, and render.py reports both
+    const MIN_FIT = 0.6;
+    const fitLongWords = () => {
+      const lang = document.documentElement.lang.toLowerCase().split("-")[0];
+      if (lang === "ja" || lang === "zh") return;
+      const shrunk = [], broken = [];
+      for (const el of document.querySelectorAll(".caption .title, .caption .subtitle")) {
+        // Without overflow-wrap, a word longer than the line sticks out, and scrollWidth shows by how much
+        el.style.overflowWrap = "normal";
+        const fits = () => el.scrollWidth <= el.clientWidth;
+        if (fits()) {
+          el.style.overflowWrap = "";
+          continue;
+        }
+        const name = el.className.trim().split(/\s+/)[0];
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        // Start from the measured ratio, then step down until the word fits (widths are rounded to whole pixels)
+        let scale = Math.min(0.995, el.clientWidth / el.scrollWidth);
+        el.style.fontSize = `${size * scale}px`;
+        while (!fits() && scale >= MIN_FIT) {
+          scale *= 0.98;
+          el.style.fontSize = `${size * scale}px`;
+        }
+        if (scale >= MIN_FIT) {
+          shrunk.push(name);
+        } else {
+          el.style.fontSize = "";
+          broken.push(name);
+        }
+        el.style.overflowWrap = "";
+      }
+      document.documentElement.dataset.shrunk = shrunk.join(" ");
+      document.documentElement.dataset.longWord = broken.join(" ");
+    };
+    // Check whether the headline text (title, subtitle) runs into the device image (such lines hide behind it).
+    // The names of the parts that do go in <html data-overflow="…">, and render.py reports them. Nothing is drawn.
+    // Compares with the rectangle where the device image is actually drawn, not the caption box (on iPad, 2 title lines
+    // + 1 subtitle line go slightly past the box but do not reach the device). All four sides are compared, so slides
+    // whose extra_css moves the headline below or beside the device are checked correctly too
+    const check = () => {
+      const img = document.querySelector(".device-area img");
+      const box = img.getBoundingClientRect();
+      // The device image is object-fit: contain, centered in its box at its own aspect ratio. Find the drawn rectangle
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const w = ratio ? Math.min(box.width, box.height * ratio) : box.width;
+      const h = ratio ? w / ratio : box.height;
+      const device = { left: box.left + (box.width - w) / 2, top: box.top + (box.height - h) / 2 };
+      device.right = device.left + w;
+      device.bottom = device.top + h;
+      // Touching by less than 1px is not an overlap
+      const overlaps = (r) =>
+        r.right > device.left + 1 && r.left < device.right - 1 && r.bottom > device.top + 1 && r.top < device.bottom - 1;
+      const names = [];
+      for (const el of document.querySelectorAll(".caption .title, .caption .subtitle")) {
+        if (getComputedStyle(el).visibility === "hidden") continue;
+        // Compare the boxes of the text on each line, not the line-height spacing
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+        if (rects.some(overlaps)) names.push(el.className.trim().split(/\s+/)[0]);
+      }
+      document.documentElement.dataset.overflow = names.join(" ");
+    };
+    // Measure once the device image and fonts have loaded
+    window.addEventListener("load", () => document.fonts.ready.then(() => { fitLongWords(); check(); }));
+  </script>
+</body>
+</html>
