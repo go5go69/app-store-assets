@@ -11,7 +11,11 @@ Usage:
   Apple does not promise either format, so this stops working if the pages change.
   If nothing can be read it ends with 0 headers (the caller then suggests layouts from the creative-assets skill's patterns)
 - --country is the storefront to look at (default us). Pass the main country of the user's app
-- Output: `NN_<id>.jpg` (1920 wide), `headers.json` (names, URLs, kinds), `_headers.png` (contact sheet with numbers and safe areas)
+- Output: `NN_<id>.jpg` (1920 wide), `headers.json`, `_headers.png` (contact sheet with numbers and safe areas).
+  `headers.json` has `apps` (every app looked at: rank, ID, name, and whether it has a header) and `headers`
+  (the headers collected: names, URLs, kinds; `no` matches the contact sheet)
+- When the App Store answers HTTP 429 (too many requests), it waits longer each time (RATE_LIMIT_WAITS, or what the
+  server asks for) and tries again. Pages it still cannot read are counted and reported at the end
 - The downloaded images are references for layout only. Do not copy their artwork or arrangement, and do not
   share them outside the work folder
 - Requires: Python 3 + Pillow
@@ -43,6 +47,9 @@ USER_AGENT = (
 # Reading pages back to back returns empty shells (no embedded data). Pause between pages, and wait and retry on a shell
 PAGE_INTERVAL = 4.0
 RETRY_WAITS = [8.0, 20.0]
+# HTTP 429 (too many requests) needs longer: running several genres back to back ran past the waits above
+RATE_LIMIT_WAITS = [30.0, 60.0, 120.0]
+MAX_RETRY_AFTER = 300.0  # cap on the wait the server asks for in Retry-After
 
 # App Store genre IDs, with their names on the US store (games also have subgenres)
 GENRES = {
@@ -152,21 +159,47 @@ def embedded_data(page: str) -> dict:
         raise ValueError("cannot parse the embedded data") from None
 
 
+def retry_after(error: urllib.error.HTTPError) -> float:
+    """Seconds the server asks to wait (Retry-After in seconds), capped at MAX_RETRY_AFTER. 0 if not given"""
+    try:
+        return min(max(float(error.headers.get("Retry-After", "")), 0.0), MAX_RETRY_AFTER)
+    except (TypeError, ValueError, AttributeError):
+        return 0.0
+
+
 def page_data(app_id: str, country: str) -> tuple[dict | None, str]:
-    """Data embedded in the product page, retrying after a wait when an empty shell comes back. (data, reason it failed)"""
+    """Data embedded in the product page. (data, reason it failed)
+
+    An empty shell or a failed load is retried after RETRY_WAITS. HTTP 429 (too many requests) is retried on its own,
+    longer schedule, RATE_LIMIT_WAITS (or longer if the server asks for it in Retry-After)
+    """
     url = f"https://apps.apple.com/{country}/app/id{app_id}"
-    for wait in [0.0, *RETRY_WAITS]:
+    waits, limited = iter(RETRY_WAITS), iter(RATE_LIMIT_WAITS)
+    wait = 0.0
+    while True:
         time.sleep(wait)
         try:
             page = http_get(url, country=country).decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                reason = "rate limited (HTTP 429)"
+                wait = next(limited, None)
+                if wait is None:
+                    return None, f"{reason}; try again later or read it with --ids"
+                wait = max(wait, retry_after(error))
+                print(f"     rate limited (HTTP 429); waiting {wait:.0f} seconds before trying id{app_id} again", flush=True)
+                continue
+            reason = f"cannot load ({error})"
         except (urllib.error.URLError, TimeoutError) as error:
             reason = f"cannot load ({error})"
-            continue
-        try:
-            return embedded_data(page), ""
-        except ValueError as error:
-            reason = str(error)
-    return None, reason
+        else:
+            try:
+                return embedded_data(page), ""
+            except ValueError as error:
+                reason = str(error)
+        wait = next(waits, None)
+        if wait is None:
+            return None, reason
 
 
 def header_of(data: dict) -> dict | None:
@@ -300,6 +333,7 @@ def main() -> None:
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     found: list[dict] = []
+    seen: list[dict] = []  # every app looked at, in order (headers.json's apps)
     without: list[str] = []
     failed: list[str] = []
     unseen = 0  # apps left unchecked when --max was reached
@@ -310,13 +344,18 @@ def main() -> None:
         if rank > 1:
             time.sleep(PAGE_INTERVAL)
         data, reason = page_data(app_id, args.country)
+        entry = {"rank": rank if not args.ids else None, "id": app_id, "name": name, "header": None}
+        seen.append(entry)
         if data is None:
             failed.append(app_id)
+            entry["unreadable"] = reason
             print(f"  {rank:>2} unreadable  id{app_id} {name}: {reason}")
             continue
         # The app name is the title of the page body (the node with uber). Lockups of related apps come first
         name = name or (find_holder(data, "uber") or {}).get("title", "")
+        entry["name"] = name
         header = header_of(data)
+        entry["header"] = header is not None
         if header is None:
             without.append(app_id)
             print(f"  {rank:>2} no header  id{app_id} {name}")
@@ -333,10 +372,13 @@ def main() -> None:
             download(header["template"], header["width"], header["height"], out_dir / item["file"])
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             failed.append(app_id)
+            entry["source"] = header["source"]
+            entry["unreadable"] = f"download failed ({error})"
             print(f"  {rank:>2} download failed  id{app_id} {name}: {error}")
             continue
         del item["template"]
         found.append(item)
+        entry |= {"no": item["no"], "source": item["source"]}
         print(f"  {rank:>2} header  id{app_id} {name} ({item['format']} / {item['source']} / {item['width']}×{item['height']}) -> {item['file']}")
 
     summary = {
@@ -346,6 +388,8 @@ def main() -> None:
         "checked": len(found) + len(without) + len(failed),
         "without_header": len(without),
         "failed": len(failed),
+        "unchecked": unseen,
+        "apps": seen,
         "headers": found,
     }
     if unseen:

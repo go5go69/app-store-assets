@@ -65,7 +65,7 @@ SIZE_PRESETS = {
 }
 # Header / search creative assets: (export size, "ART SAFE AREA" of Apple's official template as (x, y, width, height))
 # What must be seen (logo, tagline) goes inside the safe area. Everything else is artwork that may be cut off (it may
-# cross the safe area). The outside is cropped per device and orientation, and the App Store overlays the app name.
+# cross the safe area). The outside is cropped per device and orientation (on iPhone, the app name shows below the header).
 # Values read from creative_assets-templates.sketch and listed on the creative assets specifications page (checked 2026-12-16). See references/specs.md
 CREATIVES = {
     "header": ((3840, 1646), (1097, 493, 1646, 661)),  # product page header (21:9, PNG only)
@@ -368,34 +368,68 @@ def checked_rgb(image: Image.Image, size: tuple[int, int], name: str) -> Image.I
     return image.convert("RGB")
 
 
+CHROME_ATTEMPTS = 2  # a page Chrome fails to render is tried once more
+
+
+def chrome_failure(cmd: list[str], returncode: int, stderr: bytes, attempts: int = 1, keep: int = 20) -> str:
+    """The message when Chrome fails: the exit code, the command and Chrome's stderr (of the last of `attempts` tries).
+
+    Lines that repeat the one before (apart from Chrome's [process:thread:time] prefix) are shown once with a count,
+    and a long stderr keeps its first and last `keep` lines (the cause is often at the start, the crash at the end)
+    """
+    lines: list[list] = []  # [line, times]
+    for line in stderr.decode("utf-8", errors="replace").rstrip().splitlines():
+        key = re.sub(r"^\[[\d:/.]+:", "[", line)
+        if lines and re.sub(r"^\[[\d:/.]+:", "[", lines[-1][0]) == key:
+            lines[-1][1] += 1
+        else:
+            lines.append([line, 1])
+    shown = [f"{line} (repeated {times} times)" if times > 1 else line for line, times in lines]
+    if len(shown) > 2 * keep:
+        shown = shown[:keep] + [f"... ({len(shown) - 2 * keep} lines left out) ..."] + shown[-keep:]
+    return (
+        f"Chrome failed with exit code {returncode}" + (f" ({attempts} tries)" if attempts > 1 else "") + "\n"
+        f"  Command: {shlex.join(cmd)}\n"
+        "  Chrome's stderr:\n" + ("\n".join(f"    {line}" for line in shown) or "    (empty)")
+    )
+
+
 def render_html(chrome: str, html_path: Path, out: Path, size: tuple[int, int], dump_dom: bool = False) -> str:
     """Render HTML to PNG with Chrome. With dump_dom, return the DOM after rendering (an HTML string); otherwise empty"""
     w, h = size
     tmp = out.with_suffix(".raw.png")
-    profile = tempfile.mkdtemp(prefix="appstore-shots-chrome-")  # a profile per run, since they run in parallel
-    cmd = [
-        chrome,
-        f"--user-data-dir={profile}",
-        "--no-first-run",
-        # The throwaway profile needs no keychain. Without this, macOS can show a keychain dialog (e.g. when HOME is changed)
-        "--use-mock-keychain",
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--force-device-scale-factor=1",
-        "--allow-file-access-from-files",
-        "--virtual-time-budget=3000",
-        f"--window-size={w},{h}",
-        f"--screenshot={tmp}",
-        *(["--dump-dom"] if dump_dom else []),
-        html_path.resolve().as_uri(),
-    ]
-    try:
-        result = subprocess.run(
-            cmd, check=True, stdout=subprocess.PIPE if dump_dom else subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180
-        )
-    finally:
-        shutil.rmtree(profile, ignore_errors=True)
+    for _ in range(CHROME_ATTEMPTS):
+        profile = tempfile.mkdtemp(prefix="appstore-shots-chrome-")  # a profile per run, since they run in parallel
+        cmd = [
+            chrome,
+            f"--user-data-dir={profile}",
+            "--no-first-run",
+            # The throwaway profile needs no keychain. Without this, macOS can show a keychain dialog (e.g. when HOME is changed)
+            "--use-mock-keychain",
+            "--headless=new",
+            "--disable-gpu",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=1",
+            "--allow-file-access-from-files",
+            "--virtual-time-budget=3000",
+            f"--window-size={w},{h}",
+            f"--screenshot={tmp}",
+            *(["--dump-dom"] if dump_dom else []),
+            html_path.resolve().as_uri(),
+        ]
+        try:
+            result = subprocess.run(
+                cmd, stdout=subprocess.PIPE if dump_dom else subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=180
+            )
+        finally:
+            shutil.rmtree(profile, ignore_errors=True)
+        if result.returncode == 0:
+            break
+        # Under heavy load Chrome can hang while shutting down after it has written the page (its watchdog then ends it
+        # with exit code 2; seen with an x86_64 Python on Apple silicon, where Chrome runs under Rosetta). Try once more
+        tmp.unlink(missing_ok=True)
+    else:
+        raise SystemExit(chrome_failure(cmd, result.returncode, result.stderr, CHROME_ATTEMPTS))
     checked_rgb(Image.open(tmp), (w, h), out.name).save(out, optimize=True)
     tmp.unlink()
     return result.stdout.decode("utf-8", errors="replace") if dump_dom else ""

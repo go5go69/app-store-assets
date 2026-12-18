@@ -44,7 +44,12 @@ Optional slots available in App Store Connect since 2026-10. Shown only on iOS 2
   | Header | 3840×1646 | (1097, 493, 1646, 661). Centered |
   | Search results | 3840×2560 | (836, 765, 2168, 1030). Centered |
 
-  **Put what must be seen (logo, phrase) inside this area**; everything else is art and decoration that may be cut off. Decoration may cross the area's edge (details in "What goes where" in the `creative-assets` skill's SKILL.md). The outside is cropped by device and orientation, and at the bottom the App Store overlays the app name and Get button (which is why the universal area sits high). Compositions with several devices side by side do not fit
+  **Put what must be seen (logo, phrase) inside this area**; everything else is art and decoration that may be cut off. Decoration may cross the area's edge (details in "What goes where" in the `creative-assets` skill's SKILL.md). The outside is cropped by device and orientation. Compositions with several devices side by side do not fit
+- **How the header shows on iPhone** (product pages of 3 apps on a 6.7-inch iPhone, 1290×2796, portrait, iOS 27, measured against the original header images; checked 2026-12-17). Apple's pages do not describe this:
+  - The full height of the header shows, and about 92% of its width (about 4% is cut off on each side). It is drawn right below the status bar; behind the status bar, the top edge of the image is blurred and stretched
+  - The app icon, app name and Get button appear **right below the header, not over it**. There is no fade or blur at the header's bottom edge
+  - The back button (top left) and the share button (top right) sit over the header's top corners, down to about 20% of the image height. Keep anything important out of those corners
+  - Not checked: iPad, iPhones of other sizes, and how the search results image is shown (what appears above or beside it). Keep what must be seen inside the safe area anyway: it is what Apple specifies for every device
 - No prices, discounts, URLs, copyright symbols, unverifiable awards, names or logos of other platforms, or Apple awards. Content must suit a 4+ rating. Keep text short and localize it per language
 - Subject to App Review (guideline 2.3.14, added on 2026-10-16: https://developer.apple.com/app-store/review/guidelines/ , https://developer.apple.com/news/?id=92th7e5i ). While the app has no approved version, assets go in the same submission as the first app version. After that, they can also be submitted on their own from the Asset Library (https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-assets-from-asset-library ), and approved assets can be published on a version already on the App Store without a new version
 

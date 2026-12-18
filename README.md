@@ -24,7 +24,7 @@ Below is the search result image (3840×2560). Like the header at the top of the
 
 ![Search result image rendered from the Food Truck sample](images/search.jpg)
 
-Each export comes with review images. Left: the safe area as a dotted line (content spilling out of it gets a red box). Right: everything outside the safe area darkened, since devices crop it and the App Store lays the app name over it.
+Each export comes with review images. Left: the safe area as a dotted line (content spilling out of it gets a red box). Right: everything outside the safe area darkened, since devices may crop it. On iPhone, the app name and Get button appear right below the header, not over it.
 
 ![Safe area review images of the header](images/header-safe-area.jpg)
 
