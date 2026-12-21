@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The comparison sheet of render.py --compare: one slide in every layout, numbered, to choose how to present the screens.
+     Not a store image -->
+<style>
+  html, body { margin: 0; width: {{W}}px; height: {{H}}px; overflow: hidden; background: #f5f5f7; }
+  body { font-family: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #141414; box-sizing: border-box; padding: {{PAD}}px; }
+  .note { height: {{NOTE_H}}px; margin: 0; overflow: hidden; font-size: 22px; line-height: 1.4; color: #3c3c3c; }
+  .grid { display: grid; grid-template-columns: repeat({{COLS}}, {{TILE_W}}px); grid-auto-rows: calc({{TILE_H}}px + {{LABEL_H}}px); gap: {{PAD}}px; }
+  .grid img { display: block; width: {{TILE_W}}px; height: {{TILE_H}}px; }
+  .label { padding-top: 14px; }
+  .label b { display: block; font-size: 30px; }
+  .label span { display: block; margin-top: 8px; font-size: 22px; line-height: 1.3; color: #5a5a5a; }
+</style>
+</head>
+<body>
+{{NOTE}}
+<div class="grid">{{TILES}}</div>
+</body>
+</html>

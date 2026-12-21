@@ -1,0 +1,33 @@
+Open this at the start of step 5 of SKILL.md (writing the config), for every set (official bezel or frameless).
+
+# Step 5: write the config
+
+"Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
+
+## Write the config
+Copy `<plugin>/examples/config.example.json` to `source/config.json`. Paths are relative to the config or absolute. If a `config.json` from the `creative-assets` skill already exists, do not make a new one: add `sizes`, `bezels` and `slides` to it (do not remove `creatives`).
+
+- `layout` (top level, or per slide; per size with `by_size`): how the screen is shown. `bezel` (default when absent: Apple's official bezel, upright and whole), `card`, `bleed`, `tilt`, `tilt-bleed`, `depth` (turned to one side in perspective, whole) or `depth-bleed` (turned in perspective and large, running off the bottom) (frameless; step 3). Write the main form chosen in step 3 at the top level; set it on a slide only where that slide differs (e.g. the few tilted slides). The look of the frameless forms (corner radius, edge, angle, how far it runs off) is fixed and takes no numbers. `lean` (per slide): `right` (default) or `left`, the direction a tilted card leans (on `depth` / `depth-bleed`, the side that recedes). Without `bezels`, a config whose slides are all frameless renders as is
+- Keys only for frameless slides (`span`, `span_anchor`, `depth` / `depth-bleed`, `callout`) are in forms.md ("Config keys for frameless slides")
+- `lang` (top level, optional): the headline language as a tag (`en`, `ja`, `zh-Hans`, `zh-Hant`, `zh-HK`, `ko`, etc.). Without it, it is guessed from the headlines: kana → `ja`, Hangul → `ko`, Chinese characters without kana → `zh-Hans`, anything else → `en`. **Always set it for Chinese apps** (Simplified or Traditional cannot be told from the characters). Also set it for Japanese headlines with no kana at all (only kanji and Latin letters); they would be rendered as Simplified Chinese. It sets the default font and line-break rules
+- `slides`: about 5–7 (10 at most). **Search results show the first 3**
+- `name`: becomes the output file name. **Do not number it** (the order number `01_` is prefixed automatically; `"name": "01_core"` becomes `01_01_core.png`)
+- `title`: up to 2 lines (`\n` breaks the line, `**emphasis**` uses the accent color). `subtitle`: 1 line. The caption says in a few words what is happening in that screenshot
+- Keep terms consistent (do not call the same thing "reply" in one place and "response" in another). Match the words used in the app and the store description
+- No prices, discounts, URLs, copyright symbols, awards or names of other platforms in the text
+- Fonts, colors and background glows (`style.fonts` / `colors` / `glows`) match the app. Without `style.fonts`, the default font depends on `lang` (Japanese: Hiragino Sans; English and other Latin: the system font, SF; Chinese: PingFang SC / TC / HK; Korean: Apple SD Gothic Neo). `style.fonts.fallback` overrides it for every language
+- `sizes`: for iPhone `["6.9", "6.3"]`. If iPad is required, add `"ipad13"` and swap in the iPad screenshot with the slide's `by_size` (e.g. `"by_size": {"ipad13": {"screenshot": "raw_ipad/word.png"}}`)
+- To change the look of one slide: give that slide `style` (`colors`, `glows`; overrides the global style), `background_html` (an HTML fragment laid behind the caption and device; `{{BASE}}` can be used, and it has no trailing `/`, so write `{{BASE}}/art/bg.png`) or `extra_css`. The slide's `name` is added to `<body>` as a class, so positions can be changed with `.<name> .caption { … }`
+- A slide without a device: write `html` (an HTML file for the whole page) instead of `screenshot`. Inside, `{{W}}`, `{{H}}`, `{{BASE}}`, `{{LANG}}`, `{{FONT_BOLD}}` and `{{FONT_REGULAR}}` can be used. Write sizes as ratios like `calc(var(--w) / 100)` so it looks the same at every size (iPad has a different aspect ratio, so a tighter layout may be needed for it)
+
+## The worked sample
+- A worked sample (based on Apple's Food Truck sample code): `<plugin>/examples/sample/`, with `config.json` (official bezel) and `config_frameless.json` (frameless: `bleed`, with slides 1-2 joined by `"span": "card"` and a `callout` across slide 3); source and how to try it in its `NOTICE.md`
+
+## Files of the plugin
+- Export: `<scripts>/render.py <config.json>` (renders with headless Chrome, writes PNGs without transparency and checks their sizes); with `--compare`, one screen in every form side by side, to choose from (step 3)
+- Check supplied images: `<scripts>/check_screenshots.py <image or folder>` (size, aspect ratio, transparency)
+- Layout: `<plugin>/templates/slide.html`
+- Get bezels: `<scripts>/fetch_bezels.sh` (downloads from Apple into this Mac's shared bezel folder)
+- Spec summary: `<plugin>/references/specs.md` (with sources and the date checked)
+- Example config: `<plugin>/examples/config.example.json`
+- Guides for drawing screens from code: `<plugin>/skills/screenshots/references/`, one per kind of app (listed under step 2, path 1)

@@ -2,6 +2,7 @@
   "output_dir": "../store_assets",
   "lang": "en",
   "_lang": "Headline language: a tag like en, ja, zh-Hans, zh-Hant or ko. It picks the fallback font and the line-break rules. Leave it out to guess from the headlines",
+  "_layout": "How the screens are shown: leave it out (or \"bezel\") for Apple's official bezel, or set \"layout\" to card, bleed, tilt or tilt-bleed for frameless. Frameless needs no bezels",
   "sizes": [
     "6.9",
     "6.3"

@@ -3,25 +3,34 @@
 
 Usage:
     python3 render.py <config.json> [--only slides|creatives] [--size 6.9]
+    python3 render.py <config.json> --compare [--size 6.9]   (one slide in every layout side by side, to choose from)
 
 - Renders only what the config has (skips screenshots without `slides`, header / search images without `creatives`).
   Stops with a message when it has neither, or lacks the one picked with --only
 - Lays pages out in HTML/CSS (templates/) and exports exact-size PNGs with headless Chrome
 - Finds the screen opening in Apple's official bezel PNG and lays the screenshot under it
   (bezels are never tilted, shadowed, cropped or covered with text, per Apple's marketing guidelines)
+- Or, with `layout` (card / bleed / tilt / tilt-bleed), shows the screenshot frameless: the screen itself as a card with
+  rounded corners, upright or tilted, whole or running off the bottom. No device is drawn and no bezel is needed
+- On an upright frameless card (card / bleed), `callout` enlarges one part of the same screenshot (a row, a card, a
+  button) and lays it over the card: across both sides, or past the left or right side
+- With --compare, renders only a comparison image instead: the first slide that shows a screen in every layout, numbered
+  side by side (the bezel is left out when it is not at hand), to choose how to present the screens. Not a store image
 - Exported PNGs have no transparency (RGB) and their sizes are checked (one summary line at the end)
 - Headline language: `lang` in the config (e.g. "en", "ja", "zh-Hans", "zh-Hant", "ko"), or guessed from the
   headlines when absent. It sets <html lang>, the default fallback font and the line-break rules
 - Header / search images: reports content that spills out of the safe area (outlined in red in the preview image)
-- Screenshots: reports slides whose headline runs into the device (overflowing lines hide behind it)
+- Screenshots: reports slides whose headline runs into the device, the frameless card or its callout (overflowing lines hide behind it)
 - Config mistakes (unknown sizes, missing bezels) and missing files are reported before anything is rendered
 - Requires: Python 3 + Pillow, Google Chrome (or Playwright's Chromium)
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import html
+import io
 import json
 import os
 import re
@@ -394,10 +403,29 @@ def chrome_failure(cmd: list[str], returncode: int, stderr: bytes, attempts: int
     )
 
 
+# The mark the page's own check writes on <html> once it has run (after the images and fonts loaded). A DOM without it
+# means Chrome took the screenshot before the page was ready: the check did not run, and the image may be off as well
+CHECK_MARK = "data-overflow"
+
+
+def check_missing(html_path: Path, attempts: int) -> str:
+    """The message when the page's check never ran, in any of the tries"""
+    return (
+        f"The check in {html_path.name} did not run before Chrome took the screenshot ({attempts} tries): the page had"
+        " not finished loading its images and fonts, so the headline check could not be done and the image may be off."
+        " This happens when the Mac is very busy. Render again when it is less busy"
+    )
+
+
 def render_html(chrome: str, html_path: Path, out: Path, size: tuple[int, int], dump_dom: bool = False) -> str:
-    """Render HTML to PNG with Chrome. With dump_dom, return the DOM after rendering (an HTML string); otherwise empty"""
+    """Render HTML to PNG with Chrome. With dump_dom, return the DOM after rendering (an HTML string); otherwise empty.
+
+    With dump_dom, the page's check must have run (CHECK_MARK on <html>); if it did not, the page is rendered again,
+    and if it never does, this stops instead of passing an unchecked image
+    """
     w, h = size
     tmp = out.with_suffix(".raw.png")
+    unchecked = 0
     for _ in range(CHROME_ATTEMPTS):
         profile = tempfile.mkdtemp(prefix="appstore-shots-chrome-")  # a profile per run, since they run in parallel
         cmd = [
@@ -424,11 +452,18 @@ def render_html(chrome: str, html_path: Path, out: Path, size: tuple[int, int], 
         finally:
             shutil.rmtree(profile, ignore_errors=True)
         if result.returncode == 0:
-            break
+            if not dump_dom or html_attribute(result.stdout.decode("utf-8", errors="replace"), CHECK_MARK) is not None:
+                break
+            # Chrome ended normally but before the page's check ran (seen under heavy load): try again
+            unchecked += 1
+            tmp.unlink(missing_ok=True)
+            continue
         # Under heavy load Chrome can hang while shutting down after it has written the page (its watchdog then ends it
         # with exit code 2; seen with an x86_64 Python on Apple silicon, where Chrome runs under Rosetta). Try once more
         tmp.unlink(missing_ok=True)
     else:
+        if result.returncode == 0 or unchecked == CHROME_ATTEMPTS:
+            raise SystemExit(check_missing(html_path, CHROME_ATTEMPTS))
         raise SystemExit(chrome_failure(cmd, result.returncode, result.stderr, CHROME_ATTEMPTS))
     checked_rgb(Image.open(tmp), (w, h), out.name).save(out, optimize=True)
     tmp.unlink()
@@ -503,9 +538,145 @@ def slide_for_size(slide: dict, size_key: str) -> dict:
     return slide | slide.get("by_size", {}).get(size_key, {})
 
 
+# How a slide shows its screen (`layout`, per slide or at the top level for every slide; default "bezel").
+# "bezel" puts it in Apple's official bezel, upright and whole (never tilted, cropped or covered).
+# The others draw no device at all: the screen itself is a card with rounded corners (templates/slide.html).
+# A fixed set of the forms popular apps use most, not free placement
+LAYOUTS = {
+    "bezel": "in the official bezel, upright and whole",
+    "card": "frameless card, upright and whole",
+    "bleed": "frameless card, large, running off the bottom",
+    "tilt": "frameless card, tilted, whole",
+    "tilt-bleed": "frameless card, tilted and large, running off the bottom",
+    "depth": "frameless card, turned to one side in perspective, whole",
+    "depth-bleed": "frameless card, turned to one side in perspective and large, running off the bottom",
+}
+LEANS = ("right", "left")
+
+# Spans (`span` on a slide, frameless only): the slide joins the next one, so the two read as one picture when the
+# App Store shows them side by side. Each slide is still exported as its own PNG at the required size. A fixed set of
+# the forms popular apps use most, not free placement
+SPANS = {
+    "backdrop": "the background (color and glows) runs on into the next slide; each slide keeps its own card",
+    "card": "both slides' cards share one picture: one runs across the seam over the other, tilted the other way",
+}
+# Which slide of a card span holds the card that runs across the seam (`span_anchor`, default "first"). That card
+# ("reach") leans away from the other slide and runs about 0.3 of a slide into it; the other slide's own card ("main",
+# 0.7 of the slide's width, smaller than a bleed card) leans the other way, and the two overlap at the seam, the reaching card in front
+SPAN_ANCHORS = ("first", "second")
+
+
+def span_plan(slides: list[dict]) -> list[dict]:
+    """Where each slide (already resolved for its size) sits in a span. One entry per slide:
+    "group": (first slide index, number of slides) of the shared background, or None,
+    "card": index of the slide with `span: card` (itself or the one before) when the slide is in a card span, or None,
+    "anchor": the span_anchor of that card span.
+    Slides joined by `span` (either form) form one background group; a card span covers its slide and the next"""
+    plan = [{"group": None, "card": None} for _ in slides]
+    start = 0
+    while start < len(slides):
+        end = start
+        while end < len(slides) - 1 and is_one_of(slides[end].get("span"), SPANS):
+            end += 1
+        if end > start:
+            for index in range(start, end + 1):
+                plan[index]["group"] = (start, end - start + 1)
+        start = end + 1
+    for index, slide in enumerate(slides[:-1]):
+        if slide.get("span") == "card":
+            anchor = slide.get("span_anchor", "first")
+            anchor = anchor if is_one_of(anchor, SPAN_ANCHORS) else "first"
+            for pair_index in (index, index + 1):
+                plan[pair_index] |= {"card": index, "anchor": anchor}
+    return plan
+
+
+def span_problems(cfg: dict, slides: list[dict]) -> list[tuple[int, str]]:
+    """Mistakes in the spans of one size: [(slide index, message)]"""
+    problems = []
+    anchors = " / ".join(SPAN_ANCHORS)
+    for index, slide in enumerate(slides):
+        span = slide.get("span")
+        if span is None:
+            if "span_anchor" in slide:
+                problems.append((index, f"span_anchor goes with span card and must be one of {anchors}: {slide['span_anchor']!r}"))
+            continue
+        if not is_one_of(span, SPANS):
+            problems.append((index, f"span must be one of {' / '.join(SPANS)}: {span!r}"))
+            continue
+        if index == len(slides) - 1:
+            problems.append((index, "span joins a slide to the next one, but this is the last slide. Move span to the slide before"))
+            continue
+        for pair_index, other in ((index, slide), (index + 1, slides[index + 1])):
+            if "html" in other or slide_layout(cfg, other) == "bezel":
+                which = "this slide" if pair_index == index else "the next slide"
+                frameless = " / ".join(key for key in LAYOUTS if key != "bezel")
+                problems.append((index, f"span works only between frameless slides (layout {frameless}), and {which} is not. The official bezel is never cut at the seam"))
+                break
+            if span == "card" and slide_layout(cfg, other).startswith("depth"):
+                which = "this slide" if pair_index == index else "the next slide"
+                problems.append((index, (
+                    f"span card draws the two screenshots as flat tilted cards, so it does not go with layout depth / depth-bleed ({which})."
+                    " Use layout card, bleed, tilt or tilt-bleed on both slides, or use span backdrop to join only the background"
+                )))
+                break
+        anchor = slide.get("span_anchor")
+        if anchor is not None and (span != "card" or not is_one_of(anchor, SPAN_ANCHORS)):
+            problems.append((index, f"span_anchor goes with span card and must be one of {anchors}: {anchor!r}"))
+        if span == "card" and index > 0 and slides[index - 1].get("span") == "card":
+            problems.append((index, "a slide can take part in only one card span. Use span backdrop here, or leave a slide between the two card spans"))
+    plan = span_plan(slides)
+    for index, slide in enumerate(slides):
+        if plan[index]["card"] is not None and "callout" in slide:
+            problems.append((index, "callout cannot go on a slide of a card span (its card is drawn with the other slide's card). Move the callout to a slide outside the span, or remove span"))
+    return problems
+
+
+def span_style_cfg(cfg: dict, slide: dict) -> dict:
+    """The config with a slide's own style merged in (as for the slide itself), for the background of a span"""
+    if "style" not in slide:
+        return cfg
+    merged = cfg.get("style", {}) | slide["style"]
+    if "colors" in slide["style"]:
+        merged["colors"] = cfg.get("style", {}).get("colors", {}) | slide["style"]["colors"]
+    return cfg | {"style": merged}
+
+
+def span_html(cfg: dict, base: Path, slides: list[dict], plan: list[dict], index: int) -> tuple[str, str]:
+    """(SPAN_BACKDROP, SPAN_CARD) of a slide in templates/slide.html: the shared scene, shifted to this slide's place"""
+    backdrop = card = ""
+    group = plan[index]["group"]
+    if group:
+        start, count = group
+        style = style_values(span_style_cfg(cfg, slides[start]), base)
+        backdrop = (
+            f'<div class="span-backdrop" style="--span-n: {count}; --span-i: {index - start};'
+            f' background-color: {style["BG"]}; background-image: {style["GLOWS"]}"></div>'
+        )
+    owner = plan[index]["card"]
+    if owner is not None:
+        # The slide holding the reaching card and the other slide; both cards are drawn on both slides (the main card
+        # first, so the reaching card is in front where they overlap)
+        reach, main = (owner, owner + 1) if plan[index]["anchor"] == "first" else (owner + 1, owner)
+        cards = (
+            frameless_card(base / slides[main]["screenshot"]).replace('class="frameless-card"', 'class="frameless-card span-main"', 1)
+            + frameless_card(base / slides[reach]["screenshot"]).replace('class="frameless-card"', 'class="frameless-card span-reach"', 1)
+        )
+        card = f'<div class="span-stage span-anchor-{plan[index]["anchor"]}" style="--span-n: 2; --span-i: {index - owner}">{cards}</div>'
+    return backdrop, card
+
+
+def slide_layout(cfg: dict, slide: dict) -> str:
+    """The layout of a slide (already resolved for its size): its own, else the config's, else "bezel" """
+    return slide.get("layout", cfg.get("layout", "bezel"))
+
+
 def needs_bezel(cfg: dict, size_key: str) -> bool:
-    """Whether any slide at that size goes in a device frame (is not html)"""
-    return any("html" not in slide_for_size(slide, size_key) for slide in cfg.get("slides", []))
+    """Whether any slide at that size goes in a device frame (is not html and not frameless)"""
+    return any(
+        "html" not in effective and slide_layout(cfg, effective) == "bezel"
+        for effective in (slide_for_size(slide, size_key) for slide in cfg.get("slides", []))
+    )
 
 
 def creative_specs(cfg: dict) -> dict[str, tuple[str, dict]]:
@@ -514,6 +685,11 @@ def creative_specs(cfg: dict) -> dict[str, tuple[str, dict]]:
     if "universal" in cfg and "universal" not in specs:
         specs["universal"] = ("universal", cfg["universal"])
     return specs
+
+
+def is_one_of(value: object, allowed) -> bool:
+    """Whether a config value is one of the allowed names (a list or other non-string is not, instead of failing)"""
+    return isinstance(value, str) and value in allowed
 
 
 def check_config(cfg: dict, base: Path, do_slides: bool, do_creatives: bool, only_size: str | None, config_path: Path) -> None:
@@ -526,6 +702,9 @@ def check_config(cfg: dict, base: Path, do_slides: bool, do_creatives: bool, onl
     lang = cfg.get("lang")
     if lang is not None and not (isinstance(lang, str) and LANG_PATTERN.fullmatch(lang)):
         problems.append(f'lang must be a language tag like "en", "ja", "zh-Hans", "zh-Hant" or "ko": {lang!r}')
+    layouts_known = " / ".join(LAYOUTS)
+    if "layout" in cfg and not is_one_of(cfg["layout"], LAYOUTS):
+        problems.append(f"layout must be one of {layouts_known}: {cfg['layout']!r}")
     sizes_known = " / ".join(SIZE_PRESETS)
     targets: list[str] = []
     if do_slides:
@@ -581,13 +760,22 @@ def check_config(cfg: dict, base: Path, do_slides: bool, do_creatives: bool, onl
             for size_key in targets:
                 effective = slide_for_size(slide, size_key)
                 by_size = slide.get("by_size", {}).get(size_key, {})
+                for key, allowed in (("layout", LAYOUTS), ("lean", LEANS)):
+                    if key in effective and not is_one_of(effective[key], allowed) and f"{name}.{key}" not in seen:
+                        seen.add(f"{name}.{key}")
+                        problems.append(f"{name}{note}: {key} must be one of {' / '.join(allowed)}: {effective[key]!r}")
+                if "callout" in effective and f"{name}.callout" not in seen:
+                    found = callout_problems(effective, slide_layout(cfg, effective), base)
+                    if found:
+                        seen.add(f"{name}.callout")
+                        problems.extend(f"{name}{note}: {p}" for p in found)
                 if "html" not in effective:
                     for key in ("screenshot", "title"):
                         if key not in effective and f"{name}.{key}" not in seen:
                             seen.add(f"{name}.{key}")
                             problems.append(
-                                f"{name}{note} has no {key}. A slide in a device frame needs screenshot and title"
-                                " (for a slide without a device, write html instead)"
+                                f"{name}{note} has no {key}. A slide that shows a screen needs screenshot and title"
+                                " (for a slide without a screen, write html instead)"
                             )
                 # A slide without a device (html) reads only its html file
                 for key in ("html",) if "html" in effective else SLIDE_FILE_KEYS:
@@ -601,6 +789,14 @@ def check_config(cfg: dict, base: Path, do_slides: bool, do_creatives: bool, onl
                 font = slide.get("style", {}).get("fonts", {}).get(key)
                 if font:
                     check_file(f"{name}.style.fonts.{key}{note}", font)
+    if do_slides:
+        for size_key in targets:
+            slides = [slide_for_size(slide, size_key) for slide in cfg.get("slides", [])]
+            for index, message in span_problems(cfg, slides):
+                label = f"slides[{index}] (slide {index + 1}, name: {slides[index].get('name', 'slide')}): {message}"
+                if label not in seen:
+                    seen.add(label)
+                    problems.append(label)
     if do_creatives:
         for kind, (where, spec) in creative_specs(cfg).items():
             if kind not in CREATIVES:
@@ -623,6 +819,142 @@ def check_config(cfg: dict, base: Path, do_slides: bool, do_creatives: bool, onl
 
 # ───────────── Rendering ─────────────
 
+def frameless_card(screenshot: Path) -> str:
+    """HTML of a frameless card: the screenshot as is, with zero-size marks at its corners for the overlap check"""
+    with Image.open(screenshot) as shot:
+        ratio = shot.width / shot.height
+    corners = "".join(f'<i class="frameless-corner corner-{c}"></i>' for c in ("tl", "tr", "br", "bl"))
+    return f'<div class="frameless-card" style="--ratio: {ratio:.6f}"><img src="{screenshot.resolve().as_uri()}" alt="">{corners}</div>'
+
+
+def frameless_classes(layout: str, lean: str) -> str:
+    """Classes added to <body> for a frameless layout (templates/slide.html reads them)"""
+    classes = ["", "layout-frameless"]
+    if layout in ("bleed", "tilt-bleed"):
+        classes.append("layout-bleed")
+    if layout in ("tilt", "tilt-bleed"):
+        classes.append("layout-tilted")
+        if lean == "left":
+            classes.append("layout-lean-left")
+    if layout in ("depth", "depth-bleed"):
+        classes.append("layout-depth")
+        if layout == "depth-bleed":
+            classes.append("layout-bleed")
+        if lean == "left":
+            classes.append("layout-lean-left")
+    return " ".join(classes)
+
+
+# UI callout: one part of the same screenshot, enlarged and laid over the card so the slide points at one feature.
+# `callout` (per slide, at most one): {"crop": [x, y, width, height] in the screenshot's pixels, "place": a name below}.
+# The part is cut from the slide's own screenshot, so it is always the app's real screen (no made-up UI). Only on
+# upright frameless cards (CALLOUT_LAYOUTS): the official bezel is never covered, and on a tilted card the part would
+# run off the image. The look (size, corner radius, edge, shadow) is fixed and takes no numbers
+CALLOUT_PLACES = {
+    "across": "enlarged to run past both sides of the card, at the part's own height",
+    "left": "enlarged 1.5x, running a little past the card's left side, at the part's own height",
+    "right": "enlarged 1.5x, running a little past the card's right side, at the part's own height",
+}
+CALLOUT_ACROSS_WIDTH = 1.1  # share of the card width (a bleed card is 88% of the canvas: the band leaves a margin on both sides)
+CALLOUT_SIDE_SCALE = 1.5
+CALLOUT_SIDE_OUT = 0.04  # how far a side callout runs past the card's side, as a share of the card width
+CALLOUT_LAYOUTS = ("card", "bleed")
+CALLOUT_ACROSS_MIN = 0.6  # across: the part is at least this share of the screenshot's width (a row or a card)
+CALLOUT_SIDE_MAX = 0.4  # left / right: the part is at most this share of the screenshot's width (a button, a number)
+CALLOUT_EXAMPLE = '"callout": {"crop": [x, y, width, height], "place": "across"}'
+
+
+def callout_problems(slide: dict, layout: str, base: Path) -> list[str]:
+    """What is wrong with a slide's callout (the slide already resolved for its size), each with how to fix it"""
+    callout = slide["callout"]
+    if "html" in slide:
+        return ["callout needs a screen, and a slide written in html has none. Remove callout, or show a screenshot"]
+    if isinstance(callout, list):
+        return [f"callout takes one part per slide (an object, not a list): {CALLOUT_EXAMPLE}"]
+    if layout not in CALLOUT_LAYOUTS:
+        if layout == "bezel":
+            why = "nothing may cover Apple's official bezel (Apple's marketing guidelines)"
+        elif layout in ("tilt", "tilt-bleed"):
+            why = "on a tilted card the enlarged part would run off the image"
+        elif layout in ("depth", "depth-bleed"):
+            why = "on a card turned in perspective the enlarged part, laid flat, would not match the card"
+        else:
+            why = f"it is made for the upright frameless cards, not {layout}"
+        return [f"callout works only with layout card or bleed: {why}. Set layout to card or bleed, or remove callout"]
+    if not isinstance(callout, dict):
+        return [f"callout must be an object: {CALLOUT_EXAMPLE}"]
+    problems = []
+    unknown = sorted(set(callout) - {"crop", "place"})
+    if unknown:
+        problems.append(f"callout takes only crop and place (the look is fixed): {', '.join(unknown)}")
+    place = callout.get("place")
+    if not is_one_of(place, CALLOUT_PLACES):
+        problems.append(f"callout.place must be one of {' / '.join(CALLOUT_PLACES)}: {place!r}")
+    crop = callout.get("crop")
+    if not (isinstance(crop, list) and len(crop) == 4 and all(type(v) is int and v >= 0 for v in crop) and crop[2] > 0 and crop[3] > 0):
+        problems.append(
+            f"callout.crop must be [x, y, width, height] in the screenshot's pixels (whole numbers, width and height above 0): {crop!r}"
+        )
+        return problems
+    path = base / slide.get("screenshot", "")
+    if not path.is_file():
+        return problems
+    with Image.open(path) as shot:
+        sw, sh = shot.size
+    x, y, w, h = crop
+    if x + w > sw or y + h > sh:
+        problems.append(f"callout.crop {crop} runs outside the screenshot ({sw}x{sh}). Keep it inside the image")
+    elif place == "across" and w < sw * CALLOUT_ACROSS_MIN:
+        problems.append(
+            f"callout.crop is {w}px wide, under {CALLOUT_ACROSS_MIN:.0%} of the screenshot ({sw}px). across is for a row or a card"
+            " that spans the screen; for a smaller part use left or right"
+        )
+    elif place in ("left", "right") and w > sw * CALLOUT_SIDE_MAX:
+        problems.append(
+            f"callout.crop is {w}px wide, over {CALLOUT_SIDE_MAX:.0%} of the screenshot ({sw}px). {place} is for a small part"
+            " (a button, a number, a label); for a row or a card use across"
+        )
+    return problems
+
+
+def callout_size_note(slide: dict, size_key: str) -> str | None:
+    """A note when a size swaps in its own screenshot (by_size) but keeps the slide's callout: crop is in the pixels of
+    the slide's screenshot, so on another image it may cut a different part (a crop outside the image already stops)"""
+    by_size = slide.get("by_size", {}).get(size_key, {})
+    if "screenshot" in by_size and "callout" not in by_size and "callout" in slide:
+        return (
+            f"{slide.get('name', 'slide')} uses its own screenshot at {size_key} (by_size) but the slide's callout."
+            f" callout.crop is in the pixels of one screenshot, so it may cut a different part of {by_size['screenshot']}."
+            f' Write the callout for that screenshot in by_size too ("by_size": {{"{size_key}": {{"callout": …}}}})'
+        )
+    return None
+
+
+def callout_html(screenshot: Path, callout: dict) -> str:
+    """HTML of a callout layer: a box with the card's geometry, not clipped, holding the enlarged part of the screen.
+    The part is centered at its own height on the card, with zero-size marks at its corners for the overlap check"""
+    with Image.open(screenshot) as shot:
+        sw, sh = shot.size
+    x, y, w, h = callout["crop"]
+    place = callout["place"]
+    width = CALLOUT_ACROSS_WIDTH if place == "across" else CALLOUT_SIDE_SCALE * w / sw
+    cx = {"across": 0.5, "left": width / 2 - CALLOUT_SIDE_OUT, "right": 1 + CALLOUT_SIDE_OUT - width / 2}[place]
+    cy = (y + h / 2) / sh
+    corners = "".join(f'<i class="frameless-corner corner-{c}"></i>' for c in ("tl", "tr", "br", "bl"))
+    style = (
+        f"left: {cx * 100:.4f}%; top: {cy * 100:.4f}%; width: {width * 100:.4f}%; aspect-ratio: {w} / {h}; "
+        f"--zoom: {width * sw / w:.6f}"
+    )
+    img = (
+        f'<img src="{screenshot.resolve().as_uri()}" alt="" '
+        f'style="width: {sw / w * 100:.4f}%; left: {-x / w * 100:.4f}%; top: {-y / h * 100:.4f}%">'
+    )
+    return (
+        f'<div class="frameless-card frameless-overlay" style="--ratio: {sw / sh:.6f}">'
+        f'<div class="frameless-callout callout-{place}" style="{style}">{img}{corners}</div></div>'
+    )
+
+
 def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str, only_size: str | None) -> list[Path]:
     outputs = []
     sizes = cfg.get("sizes", ["6.9"])
@@ -633,6 +965,9 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
         bezel = resolve_bezel(base, cfg["bezels"][size_key]) if needs_bezel(cfg, size_key) else None
         size_dir = out_dir / (f"screenshots_{size_key}" if size_key.startswith("ipad") else f"screenshots_{size_key}inch")
         size_dir.mkdir(parents=True, exist_ok=True)
+        # Slides joined by span share a scene drawn on each of them (span_html)
+        sized = [slide_for_size(slide, size_key) for slide in cfg["slides"]]
+        plan = span_plan(sized)
         for index, slide in enumerate(cfg["slides"], start=1):
             # Per-size values (such as an iPad screenshot) go in the slide's by_size
             slide = slide_for_size(slide, size_key)
@@ -650,9 +985,25 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
                 outputs.append(out)
                 print(f"  {out.relative_to(out_dir)}")
                 continue
-            device = composite_device(base / slide["screenshot"], bezel)
-            device_path = work / f"device_{size_key}_{index}.png"
-            device.save(device_path)
+            layout = slide_layout(cfg, slide)
+            slide_class = html.escape(slide.get("name", "slide"))
+            if layout == "bezel":
+                device = composite_device(base / slide["screenshot"], bezel)
+                device_path = work / f"device_{size_key}_{index}.png"
+                device.save(device_path)
+                device_html = f'<img src="{device_path.resolve().as_uri()}" alt="">'
+            else:
+                device_html = frameless_card(base / slide["screenshot"])
+                slide_class += frameless_classes(layout, slide.get("lean", "right"))
+                if "callout" in slide:
+                    device_html += callout_html(base / slide["screenshot"], slide["callout"])
+                    note = callout_size_note(cfg["slides"][index - 1], size_key)
+                    if note:
+                        print(f"  Note: {note}")
+            span_backdrop, span_card = span_html(cfg, base, sized, plan, index - 1)
+            if span_card:
+                # In a card span, both cards are drawn in the shared scene (span_html), not in the slide's device area
+                device_html = ""
             # To restyle one slide, its style (colors, glows) overrides the global style, and
             # background_html (an HTML fragment behind the device and headline) and extra_css are added
             slide_cfg = cfg
@@ -668,13 +1019,15 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
             values = style_values(slide_cfg, base) | {
                 "BACKGROUND_HTML": read_part("background_html"),
                 "EXTRA_CSS": read_part("extra_css"),
-                "SLIDE_CLASS": html.escape(slide.get("name", "slide")),
+                "SLIDE_CLASS": slide_class,
                 "W": str(canvas[0]),
                 "H": str(canvas[1]),
                 "TITLE": rich_text(slide["title"]),
                 "SUBTITLE": rich_text(slide.get("subtitle", "")),
-                "DEVICE": device_path.resolve().as_uri(),
-                "DEVICE_RATIO": f"{device.width / device.height:.6f}",
+                "DEVICE_HTML": device_html,
+                "SPAN_BACKDROP": span_backdrop,
+                "SPAN_CARD": span_card,
+                "DEVICE_RATIO": f"{device.width / device.height:.6f}" if layout == "bezel" else "auto",
             }
             html_path = work / f"slide_{size_key}_{index}.html"
             html_path.write_text(fill_template("slide.html", values), encoding="utf-8")
@@ -703,6 +1056,102 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
         for part in broken:
             print(f"  Note: a word in the {part} of {name} is longer than a line and breaks in the middle. Use a shorter word")
     return outputs
+
+
+# ───────────── Comparison sheet (--compare) ─────────────
+
+COMPARE_TILE_W = 440  # width of one slide on the sheet
+COMPARE_LABEL_H = 130  # number, layout name and its description under each slide
+COMPARE_PAD = 32
+COMPARE_NOTE_H = 80
+COMPARE_PER_ROW = 4
+
+
+def size_label(size_key: str) -> str:
+    """How a size is named in output names: 6.9inch, ipad13"""
+    return size_key if size_key.startswith("ipad") else f"{size_key}inch"
+
+
+def compare_slides(cfg: dict, base: Path, size_key: str) -> tuple[list[dict], str | None]:
+    """The slides of the comparison sheet: the first slide that shows a screen, once in every layout (in LAYOUTS order,
+    so a layout added there shows up here too). Its own layout, lean, callout and span are dropped.
+
+    The bezel is left out when that size's bezel is not at hand (it is fetched after it is chosen).
+    Returns (slides, why the bezel was left out, or None)
+    """
+    source = next((slide for slide in cfg.get("slides", []) if "html" not in slide_for_size(slide, size_key)), None)
+    if source is None:
+        raise SystemExit(
+            "--compare needs a slide that shows a screen (screenshot and title), but every slide in the config is html"
+        )
+    slide = {key: value for key, value in slide_for_size(source, size_key).items() if key not in ("layout", "lean", "callout", "span", "span_anchor", "by_size", "name")}
+    bezels = cfg.get("bezels")
+    missing = None
+    if not isinstance(bezels, dict) or not isinstance(bezels.get(size_key), str):
+        missing = f"the config has no bezel for {size_key} yet"
+    else:
+        try:
+            resolve_bezel(base, bezels[size_key])
+        except SystemExit:
+            missing = f"the bezel is not downloaded yet ({bezels[size_key]})"
+    layouts = [layout for layout in LAYOUTS if not (layout == "bezel" and missing)]
+    return [slide | {"name": layout, "layout": layout} for layout in layouts], missing
+
+
+def compare_grid(count: int) -> tuple[int, int]:
+    """(columns, rows) of the sheet: up to COMPARE_PER_ROW a row, rows as even as possible (7 → 4 + 3, 5 → 3 + 2)"""
+    rows = -(-count // COMPARE_PER_ROW)
+    return -(-count // rows), rows
+
+
+def compare_sheet(shots: list[Path], canvas: tuple[int, int], note: str | None, out: Path, work: Path, chrome: str) -> None:
+    """Lay the slides side by side, numbered, with the layout's name and description under each (templates/compare.html)"""
+    cols, rows = compare_grid(len(shots))
+    tile_h = round(COMPARE_TILE_W * canvas[1] / canvas[0])
+    note_h = COMPARE_NOTE_H if note else 0
+    width = COMPARE_PAD + cols * (COMPARE_TILE_W + COMPARE_PAD)
+    height = COMPARE_PAD * 2 + note_h + rows * (tile_h + COMPARE_LABEL_H) + (rows - 1) * COMPARE_PAD
+    tiles = "".join(
+        f'<div class="tile"><img src="{shot.resolve().as_uri()}" alt="">'
+        f'<div class="label"><b>{number}. {html.escape(shot.stem.split("_", 1)[1])}</b>'
+        f'<span>{html.escape(LAYOUTS[shot.stem.split("_", 1)[1]])}</span></div></div>'
+        for number, shot in enumerate(shots, start=1)
+    )
+    page = fill_template("compare.html", {
+        "W": str(width), "H": str(height), "PAD": str(COMPARE_PAD), "COLS": str(cols),
+        "TILE_W": str(COMPARE_TILE_W), "TILE_H": str(tile_h), "LABEL_H": str(COMPARE_LABEL_H), "NOTE_H": str(note_h),
+        "NOTE": f'<p class="note">{html.escape(note)}</p>' if note else "", "TILES": tiles,
+    })
+    html_path = work / "compare.html"
+    html_path.write_text(page, encoding="utf-8")
+    render_html(chrome, html_path, out, (width, height))
+
+
+def render_compare(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str, size_key: str) -> Path:
+    """Render the comparison sheet of one size: _compare_layouts_<size>.png in the output folder (not a store image)"""
+    slides, missing = compare_slides(cfg, base, size_key)
+    cmp_cfg = cfg | {"slides": slides, "sizes": [size_key]}
+    shots_dir = work / "compare"
+    listing = io.StringIO()
+    with contextlib.redirect_stdout(listing):
+        shots = render_slides(cmp_cfg, base, shots_dir, work, chrome, size_key)
+    # Pass on the notes about the headline (they hold for the real slide too), not the list of intermediate images
+    for line in listing.getvalue().splitlines():
+        if "Note:" in line:
+            print(line)
+    note = None
+    if missing:
+        note = (
+            f"Official bezel: not shown ({missing}). It puts the screen upright and whole in Apple's iPhone / iPad"
+            " frame, like the README sample"
+        )
+    out = out_dir / f"_compare_layouts_{size_label(size_key)}.png"
+    compare_sheet(shots, SIZE_PRESETS[size_key], note, out, work, chrome)
+    names = ", ".join(f"{number}. {shot.stem.split('_', 1)[1]}" for number, shot in enumerate(shots, start=1))
+    print(f"  {out.name}: {names}")
+    if missing:
+        print(f"  Note: the official bezel is left out ({missing}). Fetch bezels only if it is chosen")
+    return out
 
 
 def creative_content(spec: dict, base: Path) -> str:
@@ -861,18 +1310,54 @@ def contact_sheet(paths: list[Path], out: Path, height: int = 900) -> None:
     sheet.save(out)
 
 
+def compare(cfg: dict, base: Path, config_path: Path, args: argparse.Namespace) -> None:
+    """--compare: check the config as the comparison will use it, then render the comparison sheet"""
+    planned_parts(cfg, "slides", config_path)
+    sizes = cfg.get("sizes", ["6.9"])
+    size_key = args.size or (sizes[0] if isinstance(sizes, list) and sizes else "6.9")
+    slides, _ = compare_slides(cfg, base, size_key) if size_key in SIZE_PRESETS else ([], None)
+    # The layout is not chosen yet: the config's own layout and bezels for the other sizes do not matter here
+    cmp_cfg = {key: value for key, value in cfg.items() if key != "layout"} | {"slides": slides or cfg.get("slides", []), "sizes": [size_key]}
+    check_config(cmp_cfg, base, True, False, None, config_path)
+    if not cfg.get("lang"):
+        cfg["lang"], note = guess_lang(headline_texts(cfg))
+        if note:
+            print(note)
+    out_dir = (base / cfg.get("output_dir", "out")).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    chrome = chrome_path(cfg)
+    work = Path(tempfile.mkdtemp(prefix="appstore-shots-"))
+    try:
+        print("Layouts to compare (not a store image):")
+        render_compare(cfg, base, out_dir, work, chrome, size_key)
+    finally:
+        if args.keep_work:
+            print(f"Intermediate files: {work}")
+        else:
+            shutil.rmtree(work, ignore_errors=True)
+    print(f"Output: {out_dir}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", help="config file (JSON)")
     parser.add_argument("--only", choices=["slides", "creatives"], help="render only screenshots (slides) or only header / search images (creatives)")
     parser.add_argument("--size", help="render only this screenshot size (e.g. 6.9)")
     parser.add_argument("--keep-work", action="store_true", help="keep the intermediate HTML and device images")
+    parser.add_argument(
+        "--compare", action="store_true",
+        help="instead of the store images, render the first slide that shows a screen in every layout, numbered side by"
+        " side, to choose how to present the screens (_compare_layouts_<size>.png; the first size, or --size)",
+    )
     args = parser.parse_args()
 
     config_path = Path(args.config).resolve()
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     base = config_path.parent
     # Stop on a config with nothing to render before creating the output folder or looking for Chrome
+    if args.compare:
+        compare(cfg, base, config_path, args)
+        return
     do_slides, do_creatives = planned_parts(cfg, args.only, config_path)
     check_config(cfg, base, do_slides, do_creatives, args.size, config_path)
     if not cfg.get("lang"):
