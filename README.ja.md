@@ -53,6 +53,19 @@ claude plugin marketplace add go5go69/app-store-assets
 claude plugin install app-store-assets@app-store-assets
 ```
 
+### 更新
+
+自動更新は、はじめはオフになっています。インストールしたら、一度だけオンにしておくのがおすすめです。Claude Code で `/plugin` を実行し、**Marketplaces** タブで `app-store-assets` を選んで、**Turn on auto-update** を選びます。
+
+手で更新するときは、次のコマンドを実行します。
+
+```sh
+claude plugin marketplace update app-store-assets
+claude plugin update app-store-assets@app-store-assets
+```
+
+すでに開いているセッションで新しいバージョンを使うには、`/reload-plugins` を実行するか、Claude Code を開き直します。
+
 ### 動作の前提
 
 - **macOS 専用です。** 画像の書き出しには `/Applications` に入っている Google Chrome をヘッドレスで使い、ベゼルの DMG は `hdiutil` で開き、画面の撮影には iOS シミュレータ(`xcrun simctl`)を使います。
@@ -77,6 +90,8 @@ claude plugin install app-store-assets@app-store-assets
 | `/app-store-assets:screenshots` | スクリーンショット。アプリの画面を Apple の iPhone / iPad のベゼルに入れるか、枠なしで(傾けたり、遠近をつけたり、下をはみ出させたりして)置き、その外に見出しを置く。iPhone の 6.9・6.5・6.3・6.1 インチと iPad の 13 インチ |
 
 Claude は始める前に、対象の端末、作業フォルダの場所、見出しの文言などを確かめ、画面がそろったら見せ方(あなたの画面を全部の見せ方で並べた画像から選ぶ)を聞いてから、`config.json` を書き、そこから画像を書き出します。作業フォルダと `config.json` は 2 つのスキルで共通です。作業フォルダは、既定では `~/Desktop/<アプリ名>_v<バージョン>_store/` で、素材と設定を `source/` に、書き出した画像を `store_assets/` に置きます。次のリリースでは、前回の設定から始められます。
+
+見出しとその下の文には、アプリで使っているフォントも使えます。アプリのコードが手元にないときは、フォントのファイル(OTF / TTF)を Claude に渡してください。
 
 ベゼルに入れるアプリの画面は、次の 3 つのどれかで用意します。画面ごとに変えてもかまいません。
 

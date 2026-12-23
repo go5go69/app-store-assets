@@ -1,5 +1,7 @@
 Open this when a script stops, prints an error or a `Note:`, or the output does not look as expected.
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Troubleshooting
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -10,9 +12,11 @@ Open this when a script stops, prints an error or a `Note:`, or the output does 
 - `Fix the config: <path>`: a file named in the config (fonts, `logo`, `icon`, `background_html`, `content_css`, `content_html`) does not exist. Fix the key and path shown (`Files named in the config were not found:` lists them with `looked at:`). An invalid `lang` stops it the same way. When a previous config was carried over, copy the assets into `source/` and rewrite the paths
 - The outside art does not show: check that `/` is written after `{{BASE}}` (`{{BASE}}/art/bg.png`)
 - The review image has a red box, or `render.py` prints `Note: content spills out of the safe area`: `title` is too long (it does not wrap automatically). Break it with `\n`, shorten it, or make it smaller in `content_css`
-- The survey returns 0: see "When it gets nothing" in survey.md
+- The survey returns 0, or stops with `Could not read the ranking: … Nothing in --out was changed; try again later`: see "When it gets nothing" in survey.md
 - Text renders in an unexpected font or with the wrong glyph forms: check `lang` and the paths in `style.fonts` (OTF/TTF). Without fonts, the default font for `lang` is used. `Note: the headlines use Chinese characters without kana…` means `lang` should be set
 - The survey shows apps from the wrong country: pass `--country`
 - `Chrome not found`: add `"chrome": "<path to the executable>"` to the config
 - `Chrome failed with exit code …` (followed by Chrome's stderr): `render.py` has already tried that page twice. On an Apple silicon Mac, an x86_64 Python (such as Anaconda's) starts Chrome under Rosetta (the stderr mentions `Rosetta`), where it tends to fail while the Mac is busy: render again when it is less busy, or tell the user that a Python for Apple silicon avoids this (do not switch Python without asking; see the next item)
 - A script stops because of the Python environment (`Pillow (the Python imaging library) is not installed for this Python.` or `… is installed for this Python but cannot be loaded:`): tell the user what the message says, including the way to fix it that it gives (a pip command for the same Python that ran the script, `brew install pillow` or a virtual environment when pip cannot install into that Python, or starting it again as the same CPU type when Pillow was built for another one), and ask what to do. **Without asking, do not switch to another Python, do not make a virtual environment, and do not install packages.** Run a command from the message only after the user says yes. Do not add `--break-system-packages`
+
+**Next:** go back to the step you were in.

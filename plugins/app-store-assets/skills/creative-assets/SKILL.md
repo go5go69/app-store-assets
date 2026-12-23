@@ -28,7 +28,8 @@ Scripts, templates, the spec summary and example configs are in the plugin root,
 - A script stops because of the Python environment (Pillow): tell the user what the message says and ask. **Without asking, do not switch to another Python, do not make a virtual environment, and do not install packages**
 
 ## When the user has to choose
-- **Keep the report of findings apart from the questions.** First tell in prose what the survey found (share of apps with a header, common types, color tendencies), what assets exist, and the result of the spec check. Then have the user choose a composition with the question tool (AskUserQuestion). Do not tack questions onto the end of the report
+- **Keep the report of findings apart from the questions.** First tell what the survey found (share of apps with a header, common types, color tendencies; also when an earlier survey is reused or the request is a redo), what assets exist, and the result of the spec check, as reply text (your thinking is not shown to the user). Then have the user choose a composition with the question tool (AskUserQuestion). Do not tack questions onto the end of the report
+- **The composition question's text must carry the findings, every time**: in 2–3 short sentences, the share of apps with a header, the common types and the color tendencies (with the survey's date when an earlier survey is reused), then "Which composition?". For example: "Of the top 30, 6 have a header; most are the brand color with a large logo, in greens and blues. Which composition?"
 - Put composition options in the preview, not the option description (center, outside, colors, logo size; a simple layout sketch in text makes them easier to compare)
 - Other questions with fixed answers (where to put the working folder, which slots to make, etc.) may also use the tool
 - Stay within the tool's limits: up to 4 questions per call, 2–4 options per question. The tool adds "Other" (free text) itself, so do not add it as an option
@@ -44,9 +45,10 @@ Scripts, templates, the spec summary and example configs are in the plugin root,
 
 ### 2. Survey popular apps in the same genre
 **Open `${CLAUDE_PLUGIN_ROOT}/skills/creative-assets/references/survey.md` now.** Run `${CLAUDE_PLUGIN_ROOT}/scripts/fetch_headers.py` with the genre and the main country of the user's app (`--country`), in the background, and look at `_headers.png` against `headers.json`. Read only tendencies; do not copy a particular app's layout.
+Do this step for every request, a redo too. If `source/header_research/headers.json` is already there, tell the user its date, genre and country first, then reuse it (same genre and country, 30 days or less; open and read it again) or run the survey again, as survey.md says.
 
 ### 3. Propose compositions
-**Open `${CLAUDE_PLUGIN_ROOT}/skills/creative-assets/references/composition.md` now.** First tell in prose what the survey found. Then **propose 2–3 options with the question tool, the content in the preview**: mix ones that follow the genre's common type with ones that break from it to stand out. For each, give what goes in the center (which logo, never the app icon as is), what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area**. Have the user choose before making it.
+**Open `${CLAUDE_PLUGIN_ROOT}/skills/creative-assets/references/composition.md` now.** First tell in prose what the survey found (share of apps with a header, common types, color tendencies): every time, whether the survey was just run or reused, and for a redo too. Then **propose 2–3 options with the question tool, the content in the preview and the findings in the question's text** ("When the user has to choose"): mix ones that follow the genre's common type with ones that break from it to stand out. For each, give what goes in the center (which logo, never the app icon as is), what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area**. Have the user choose before making it.
 
 ### 4. Write the config, export and check
 **Open `${CLAUDE_PLUGIN_ROOT}/skills/creative-assets/references/config.md` now.** Write `creatives` in `source/config.json` and export:

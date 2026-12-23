@@ -33,7 +33,7 @@ Also:
 
 ## When the user has to choose
 - **Keep the report of findings apart from the questions.** First tell what you found in prose (supported devices, specs, bezels, working-folder candidates, check results). Then ask what needs choosing with the question tool (AskUserQuestion). Do not tack questions onto the end of the report
-- Ask with the tool: how to present the screens (step 3, after showing the comparison image), how to get the raw screenshots (when checks found problems and the choice is retake / redraw / use as is), and the set of screenshots with their captions (step 1, "what to show"). Other questions with fixed answers (where to put the working folder, etc.) may also use the tool
+- Ask with the tool: how to present the screens and the per-slide additions (step 3, after showing the comparison image), how to get the raw screenshots (when checks found problems and the choice is retake / redraw / use as is), and the set of screenshots with their captions (step 1, "what to show"). Other questions with fixed answers (where to put the working folder, etc.) may also use the tool
 - For options with a lot in them, such as a set of screenshots, put the content in the preview, not the option description (order, caption and subtitle of each screenshot)
 - Stay within the tool's limits: up to 4 questions per call, 2–4 options per question. The tool adds "Other" (free text) itself, so do not add it as an option; users who want to change the wording can write there. With 5 or more options, narrow them down first or ask in two rounds
 - Without the tool, ask the same thing in prose, with numbered options
@@ -63,12 +63,14 @@ Claude does not, as a rule, operate the app itself to reach screens. Names and t
 - **Render the comparison image** (`render.py config.json --compare`) **and show it first** (open it with Read, give its path). Do not open with "bezel or no bezel"
 - **Ask with the question tool, in two questions**: first the family (Upright, Tilted, In depth, Apple's official bezel, as equal options, naming their numbers in the image); then, unless the official bezel was chosen, larger running off the bottom or the whole screen
 - **Put the recommended option first, with "(Recommended)" and the reason**, chosen from the app and its screens as the file says
-- Then propose per-slide additions by name (`callout`, highlights, `span`; planning.md and forms.md)
+- **Once the form is answered, ask about per-slide additions with the question tool, as a question of its own** (its options depend on the form: never in the same turn as the form questions). Options from this user's screens, naming the slides: `callout` (e.g. "Slide 3: enlarge the newest order row") and `span` (e.g. "Join slides 1 and 2 (card)"), and always "No additions". Recommended option first, with "(Recommended)" and the reason; if nothing suits, "No additions" first, with the reason. Offer only what the chosen form allows (forms.md). Tilted or depth highlights: in the same question or a line with it
+- **With the official bezel, do not ask about additions**: neither works on it
 
 ### 4. Get the bezels (not bundled)
 Only if the official bezel was chosen. **Open `${CLAUDE_PLUGIN_ROOT}/skills/screenshots/references/bezels.md` now.** Bezels are kept in `~/Library/Application Support/app-store-assets/bezels/`. **Confirm with the user before running `fetch_bezels.sh` with `--accept-license`.**
 
 ### 5. Write the config
+If the slides are frameless and the additions were not asked in step 3, go back and ask before writing the config.
 **Open `${CLAUDE_PLUGIN_ROOT}/skills/screenshots/references/config.md` now** (and `forms.md` for frameless keys). Start from `${CLAUDE_PLUGIN_ROOT}/examples/config.example.json`, or add to a `config.json` from the `creative-assets` skill.
 
 ### 6. Export and check
@@ -84,7 +86,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render.py" config.json --only slides     
 - Output location, count and sizes, and where they go in App Store Connect (the 6.9-inch and 6.3-inch iPhone slots and the 13-inch iPad slot)
 - **What publishing depends on**: if the screenshots show features or data not yet in production (new content, etc.), say clearly "do not publish until that is in production"
 - About the raw screenshots: images used despite a warning from the checks (slightly cut off, rough, inconsistent status bar), and the list of differences from the real device for screens drawn from code (missing ads, etc.; the list shown in step 2, path 1)
-- Any license agreed on the user's behalf, temporary files deleted, Simulator settings restored
+- Any license agreed on the user's behalf, Simulator settings restored
+- **Temporary files**: delete the folders and files this session created outside the working folder (under `/tmp` etc.) and say what was deleted; for any not deleted, say where they are. Never delete what the user brought or what existed before. Backups inside the working folder (`raw_prev_…`, `config.prev_…`, etc.) are kept: say where they are
 - If header and search result images are also needed, mention in a line that the `creative-assets` skill makes them
 
 ## Troubleshooting

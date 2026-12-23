@@ -1,5 +1,7 @@
 # Flutter apps: drawing screens from code
 
+Use this in step 2 of SKILL.md, path 1 (draw from code). If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 Build the app's real widgets with made-up data and save them as images inside a widget test. The app is not launched.
 Screens that need several users connected or server data, and particular states (midway through revealing results, etc.), can also be drawn this way.
 
@@ -276,3 +278,5 @@ void serveGoogleFonts(String dir) {
 2. Overlay: `python3 <scripts>/overlay_status_bar.py status_bar_source.png <height> <black|white> in.png out.png …` (`<scripts>` is the script location given at the top of SKILL.md)
    - Height is about 200 for iPhone 6.9-inch and 58 for iPad 13-inch. black for light screens, white for dark screens
 3. When done, restore: `xcrun simctl status_bar <UDID> clear; xcrun simctl ui <UDID> appearance light; xcrun simctl shutdown <UDID>`
+
+**Next:** when the screens are drawn (and the status bar overlaid), go back to `raw-screenshots.md` in this folder for the rest of step 2 of SKILL.md: show the list of differences from the real device and the names and text with their sources, and check the collected images. Then step 3 (open `forms.md`).

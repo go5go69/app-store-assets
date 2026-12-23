@@ -1,5 +1,7 @@
 Open this at the start of step 2 of SKILL.md (getting the raw screenshots), before taking any path, and again when checking the collected images.
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 2: get the raw screenshots
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md; the guides in the table under path 1 are next to this file.
@@ -109,3 +111,5 @@ Without Xcode, or if the app cannot run in the Simulator, have the user take the
    - "These 12 are already exported images with frames and captions. The screen images before framing are needed. If there are none, I can draw them or we can take them together."
 4. Images the check passes go on to step 3 (choosing how to present them) as they are. A smaller size (e.g. 6.1-inch used for 6.9-inch) may be used if the check says it can. In the framed image the device is drawn scaled down, so a small difference does not look rough
 5. Do not silently use an image that cannot be fixed. If it cannot be retaken, tell the user how it will look (cut off, rough, inconsistent status bar) and let them decide whether to use it
+
+**Next:** once the collected images have passed the checks, step 3 of SKILL.md (choose how to present the screens); when you enter it, open `forms.md`.

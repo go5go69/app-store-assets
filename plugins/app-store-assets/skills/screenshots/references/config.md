@@ -1,5 +1,7 @@
 Open this at the start of step 5 of SKILL.md (writing the config), for every set (official bezel or frameless).
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 5: write the config
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -31,3 +33,5 @@ Copy `<plugin>/examples/config.example.json` to `source/config.json`. Paths are 
 - Spec summary: `<plugin>/references/specs.md` (with sources and the date checked)
 - Example config: `<plugin>/examples/config.example.json`
 - Guides for drawing screens from code: `<plugin>/skills/screenshots/references/`, one per kind of app (listed under step 2, path 1)
+
+**Next:** step 6 of SKILL.md (export and check); when you enter it, open `export-and-troubleshooting.md`.

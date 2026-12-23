@@ -1,4 +1,6 @@
-Open this in step 1 of SKILL.md before proposing the set of screenshots and their captions, and in step 3 when proposing additions slide by slide.
+Open this in step 1 of SKILL.md before proposing the set of screenshots and their captions, and in step 3 when asking about per-slide additions.
+
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
 
 # Planning the set
 
@@ -17,10 +19,10 @@ Open this in step 1 of SKILL.md before proposing the set of screenshots and thei
 - **Join two slides when they should be seen together** (`span`, frameless only): two screens that tell one story in a row, or slides 1–2, which are seen first. Use it on one pair (or two at most) in a set; joining every slide makes each slide hard to read on its own. With `card`, choose the pair so that the second screen (B) has nothing important where the first one (A) overlaps it, and let each caption talk about its own screen. Check the joined pair by placing the exported slides side by side (the `_preview_` image does this with gaps)
 - **The first 3 must tell what the app is** (only these show in search results). Even with an announcement slide at the front, make the 2nd and 3rd the core experience
 - **The announcement slide may look different from the rest.** Invert the background, drop the device frame and show part of the UI large, etc. But Apple wants "the app in use", so **the star is the app's UI** (real buttons, cards, parts of the screen). Redrawn UI art must not contradict the real screen; tell the user that App Review may flag it
-- **Once the form is chosen (step 3), propose additions slide by slide, naming the slides.** Say which slide gets which and why, and let the user choose:
+- **Once the form is chosen (step 3), ask about additions slide by slide, naming the slides, as one question of its own with the question tool** (how to ask: step 3, 4 in forms.md; not with the official bezel). Say which slide gets which and why, and let the user choose. The options come from these:
   - `callout` (on `card` / `bleed` slides): for each slide whose caption is about one small part of the screen, name the slide and the part to enlarge (e.g. "Orders: enlarge the newest order row, across"). At most 1–2 slides ("UI callout" in forms.md)
   - Tilted or depth highlights (when the base is `bleed`): the 1–2 slides to tilt or turn, and which way they lean or face
-  - `span` (frameless only): the pair of neighboring slides to join, usually slides 1–2, and which form. For `card`, which screen runs across the seam (A) and which stays behind (B), and why (e.g. "Truck + Donuts: the truck screen runs into slide 2; the Donuts title and top row stay clear"). Choose B with nothing important where A overlaps it. The comparison image (step 3) shows one screen per form and does not show spans, so propose them here
+  - `span` (frameless only): the pair of neighboring slides to join, usually slides 1–2, and which form. For `card`, which screen runs across the seam (A) and which stays behind (B), and why (e.g. "Truck + Donuts: the truck screen runs into slide 2; the Donuts title and top row stay clear"). Choose B with nothing important where A overlaps it. The comparison image (step 3) shows one screen per form and does not show spans, so offer them in this question
 - **When showing part of the screen enlarged, put the enlarged part outside the device** (in the margin beside or below it, or on a slide without a device). Overlapping the device (bezel) so it sticks out hides part of the bezel, which breaks the Apple Design Resources terms. If the user still wants it to overlap, tell them it breaks the terms and let them decide
   - Frameless slides (`card`, `bleed`) may overlap the enlarged part on the screen: use `callout` ("UI callout" in forms.md)
 - **Show counts and amounts with pictures, not words.** Do not just write "270+ items"; show the real things (cards, items, photos) tiled across the background so the amount is visible. Tiles can be as small as barely readable
@@ -44,3 +46,4 @@ Defaults to start a proposal from. Source: the first 5 iPhone screenshots of the
 - **Caption length differs by country.** Japanese listings more often pair a title with a smaller subtitle (42% vs 25% in the US); US captions are more often one short line (53% vs 34%). Write captions in the store language's convention, still with one point per slide
 - **Time-limited announcements lead the set in about 5% of listings** (campaigns, renewals, seasonal sales), mostly in shopping (22%). This matches keeping the announcement on its own replaceable first slide
 
+**Next:** go back to the step you came from (step 1, proposing the set and captions; or step 3, asking about per-slide additions).

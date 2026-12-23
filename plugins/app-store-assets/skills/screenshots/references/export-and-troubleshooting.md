@@ -1,5 +1,7 @@
 Open this at the start of step 6 of SKILL.md (exporting and checking), and whenever a script stops, prints an error or a `Note:`, or the output does not look as expected.
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 6: export and check; troubleshooting
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -31,3 +33,5 @@ python3 "<scripts>/render.py" config.json --only slides              # all sizes
 - `callout works only with layout card or bleed: …`: the slide is in the official bezel, tilted or in another form. Set that slide's `layout` to `card` or `bleed`, or remove `callout`. Other `callout` messages name the key to fix (`place`, `crop` inside the screenshot, `across` for a part at least 60% of the screen's width, `left` / `right` for one at most 40%)
 - `Chrome failed with exit code …` (followed by Chrome's stderr): `render.py` has already tried that page twice. On an Apple silicon Mac, an x86_64 Python (such as Anaconda's) starts Chrome under Rosetta (the stderr mentions `Rosetta`), where it tends to fail while the Mac is busy: render again when it is less busy, or tell the user that a Python for Apple silicon avoids this (do not switch Python without asking; see the next item)
 - A script stops because of the Python environment (`Pillow (the Python imaging library) is not installed for this Python.` or `… is installed for this Python but cannot be loaded:`): tell the user what the message says, including the way to fix it that it gives (a pip command for the same Python that ran the script, `brew install pillow` or a virtual environment when pip cannot install into that Python, or starting it again as the same CPU type when Pillow was built for another one), and ask what to do. **Without asking, do not switch to another Python, do not make a virtual environment, and do not install packages.** Run a command from the message only after the user says yes. Do not add `--break-system-packages`
+
+**Next:** after the checks of step 6, step 7 of SKILL.md (hand over to the user); it has no file here, so follow step 7 in SKILL.md. If you opened this file for troubleshooting, go back to the step you were in.

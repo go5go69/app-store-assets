@@ -1,11 +1,13 @@
 Open this at the start of step 3 of SKILL.md (proposing compositions), and again in step 4 when placing the logo and art.
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 3: composition types and what goes where
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
 
 ## Proposing options (step 3)
-3. From the survey and the "Composition types", **propose 2–3 options for the user to choose from**. Mix options that follow the genre's common type with ones that deliberately break from it to stand out. For each, give what goes in the center (which logo: the wordmark, a mark with the wordmark, or the app name set in text; never the app icon as is, see "Check and ask first" (check-first.md)), what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area** ("What goes where" below). How to ask: "When the user has to choose" in SKILL.md
+3. Before any question, tell in prose what the survey found (share of apps with a header, common types, color tendencies), also when an earlier survey was reused or the request is a redo; the question's text carries them too ("When the user has to choose" in SKILL.md). Then, from the survey and the "Composition types", **propose 2–3 options for the user to choose from**. Mix options that follow the genre's common type with ones that deliberately break from it to stand out. For each, give what goes in the center (which logo: the wordmark, a mark with the wordmark, or the app name set in text; never the app icon as is, see "Check and ask first" (check-first.md)), what fills the outside, the colors, and **how large the logo (or phrase) sits in the safe area** ("What goes where" below). How to ask: "When the user has to choose" in SKILL.md
 
 ## Composition types
 
@@ -42,3 +44,5 @@ The basis is the "Art safe area" on Apple's creative assets specifications page 
 - **The outside may be art, or just the brand color** (a solid color, gradient or faint pattern; the Brand color type, 23 of the 105 surveyed). **With only the color outside, make the logo (or phrase) nearly fill the safe area.** Placed small on a plain ground, it looks like a small cluster in the center on wide devices. Of the 74 surveyed headers with a logo or text, 47 make it fill the safe area or larger (22 fill it, 25 run past it), 13 about 80%, 11 about half, 1 smaller and 2 outside it
 - About 1 in 3 surveyed headers with a logo or text let it run past the safe area or sit outside it (27 of 74). On an iPhone in portrait most of them probably still show in full, but nobody has checked iPad or other iPhone sizes, and you cannot check them yourself before release. Do not imitate them; filling the safe area is the upper limit
 - Compositions with several devices side by side do not fit
+
+**Next:** once the user has chosen a composition, step 4 of SKILL.md (write the config, export and check); when you enter it, open `config.md`. If you opened this file during step 4, go back to step 4.

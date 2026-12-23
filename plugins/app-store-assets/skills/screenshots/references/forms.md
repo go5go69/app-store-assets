@@ -1,5 +1,7 @@
 Open this at the start of step 3 of SKILL.md (choosing how to present the screens), and in step 5 when a slide is frameless (`span`, `depth`, `callout`, `lean`).
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 3: how to present the screens, frameless keys and UI callout
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -22,7 +24,14 @@ Ask this now, once the raw screenshots are in and before getting bezels (step 4)
      - Tilting suits 1–2 highlight slides rather than the base of the set ("Planning the set" in planning.md). Recommend the tilted family as the base only when the user wants a livelier set
      - In depth: when the user wants the set to look more three-dimensional than a flat tilt, and the screens have no small or important text along one side (that side recedes)
      - The official bezel: when the user wants the screens shown in a real iPhone / iPad
-4. Write the chosen form as the top-level `layout` (step 5). Fetch bezels (step 4) only if the official bezel was chosen. Then, while planning the set, propose per-slide additions by name ("Planning the set" in planning.md)
+4. **Unless the official bezel was chosen, ask about per-slide additions with the question tool, as a question of its own** (after the form is answered, as the options depend on it: never in the same turn as the two above, and not a line tacked onto a report). What to offer for each kind: "Planning the set" in planning.md
+   - Name the slide and what is added, from this user's screens: `callout` (e.g. "Slide 3: enlarge the newest order row, across") and `span` (e.g. "Join slides 1 and 2 (`card`): the truck screen runs into slide 2"). Always include "No additions"
+   - Additions can be combined (a `callout` and a `span`): make the question multi-select, or make an option that combines them. Stay within 2–4 options
+   - **Put the recommended option first, with "(Recommended)" and the reason.** When nothing suits these screens, put "No additions" first, with the reason
+   - Offer only what the chosen form allows: `callout` only on `card` / `bleed` slides; a `card` span not with `depth` / `depth-bleed` (offer `backdrop` there) and its slides take no `callout`; `backdrop` with every frameless form ("Config keys for frameless slides" below)
+   - Tilted or depth highlights for 1–2 slides (when the base is `bleed`): in the same question, or in a line with it
+   - **With the official bezel, do not ask**: neither `callout` nor `span` works on it
+5. Write the chosen form as the top-level `layout`, and the chosen additions on their slides (step 5). Fetch bezels (step 4) only if the official bezel was chosen
 
 ## The forms
 The forms:
@@ -64,3 +73,5 @@ Enlarges one part of the screen (a row, a card, a button, a number) and lays it 
 - **Look at the exported slide for what the part covers.** It stays at its own height and is larger than the original, so it hides what is around it. It must not hide the screen's title or what the caption talks about. If it does, use the other side (`left` / `right`), a smaller part, or another slide
 - The original part stays on the screen as is, under or next to the enlarged one (it is not dimmed)
 - `render.py` checks the headline against the enlarged part as well as the card
+
+**Next:** once the form is chosen (and, unless it is the official bezel, the additions question is answered): step 4 of SKILL.md (get the bezels; open `bezels.md`) only when the official bezel was chosen, otherwise step 5 (write the config; open `config.md`). If you opened this file during step 5, go back to step 5.

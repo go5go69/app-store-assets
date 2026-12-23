@@ -1,5 +1,7 @@
 # SwiftUI apps: drawing screens from code
 
+Use this in step 2 of SKILL.md, path 1 (draw from code). If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 Build the app's real screens with made-up data and have the app itself save them as images. The app is launched in the Simulator, but its screens are not operated. Once launched, the app builds the chosen screens one by one, saves them, and quits by itself.
 Screens that need server data (timelines, etc.) and particular states (a sheet open, a recording in progress) can also be drawn this way.
 
@@ -232,3 +234,5 @@ SIMCTL_CHILD_STORE_SHOTS_OUT=<absolute output path> \
 2. Overlay: `python3 <scripts>/overlay_status_bar.py status_bar_source.png <height> <black|white> in.png out.png …` (`<scripts>` is the script location given at the top of SKILL.md)
    - Height is about 200 for iPhone 6.9-inch and 58 for iPad 13-inch. black for light screens, white for dark screens
 3. When done shooting, delete the Simulator in flow step 6 (the status bar override and dark mode setting go with it)
+
+**Next:** when the screens are drawn (and the status bar overlaid), go back to `raw-screenshots.md` in this folder for the rest of step 2 of SKILL.md: show the list of differences from the real device and the names and text with their sources, and check the collected images. Then step 3 (open `forms.md`).

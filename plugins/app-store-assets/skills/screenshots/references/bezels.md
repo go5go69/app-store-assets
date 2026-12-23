@@ -1,5 +1,7 @@
 Open this at the start of step 4 of SKILL.md (getting the bezels), only when the official bezel was chosen in step 3.
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 4: get the bezels (not bundled)
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -18,3 +20,5 @@ Apple's license does not allow redistributing bezels, so this plugin does not in
 3. In the config's `bezels`, write **just the file name** and the one in the folder is used (no need to copy it into the working folder)
    - iPhone 6.9-inch is the Pro Max, 6.3-inch the Pro, iPad 13-inch the iPad Pro 13" `… - Portrait.png`
    - On a dark background, a light color such as Silver stands out
+
+**Next:** step 5 of SKILL.md (write the config); when you enter it, open `config.md`.

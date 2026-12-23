@@ -52,6 +52,19 @@ claude plugin marketplace add go5go69/app-store-assets
 claude plugin install app-store-assets@app-store-assets
 ```
 
+### Updating
+
+Auto-update is off at first. We recommend turning it on once, right after installing: in Claude Code, run `/plugin`, open the **Marketplaces** tab, select `app-store-assets`, and choose **Turn on auto-update**.
+
+To update by hand:
+
+```sh
+claude plugin marketplace update app-store-assets
+claude plugin update app-store-assets@app-store-assets
+```
+
+In sessions that are already open, run `/reload-plugins` or restart Claude Code to use the new version.
+
 ### Requirements
 
 - **macOS only.** Images are rendered with headless Google Chrome from `/Applications`, bezel DMGs are opened with `hdiutil`, and screens are captured with the iOS Simulator (`xcrun simctl`).
@@ -76,6 +89,8 @@ Or call a skill by name:
 | `/app-store-assets:screenshots` | Screenshots: the app's screen in Apple's iPhone / iPad bezel, or frameless (tilted, turned in perspective or running off the bottom), with a caption outside it. iPhone 6.9", 6.5", 6.3", 6.1" and iPad 13" |
 
 Claude asks before it starts (which devices, where the working folder goes, which captions) and, once the screens are in, how to present them (from an image of your screen in every form), then writes a `config.json` and renders from it. Both skills share one working folder (by default `~/Desktop/<AppName>_v<version>_store/`, with `source/` for assets and the config and `store_assets/` for the output) and one `config.json`, so a later release starts from the previous one.
+
+The headline and the text below it can also use the font your app uses. If the app's code is not at hand, give Claude the font files (OTF or TTF).
 
 The app's screens (the images that go into the bezel) come from one of three places, picked per screen:
 

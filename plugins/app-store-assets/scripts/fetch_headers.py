@@ -9,11 +9,18 @@ Usage:
 
 - Rankings come from Apple's public RSS feed, headers from the data embedded in the App Store web pages.
   Apple does not promise either format, so this stops working if the pages change.
-  If nothing can be read it ends with 0 headers (the caller then suggests layouts from the creative-assets skill's patterns)
+  If the ranking cannot be read, it stops with `Could not read the ranking: …` and leaves --out unchanged (try again later).
+  If the ranking is read but no page can be, it ends with 0 headers (the caller then suggests layouts from the
+  creative-assets skill's patterns)
 - --country is the storefront to look at (default us). Pass the main country of the user's app
 - Output: `NN_<id>.jpg` (1920 wide), `headers.json`, `_headers.png` (contact sheet with numbers and safe areas).
-  `headers.json` has `apps` (every app looked at: rank, ID, name, and whether it has a header) and `headers`
+  `headers.json` has `date` (the day of the survey, YYYY-MM-DD in this Mac's time zone), `country`, `genre`, `chart`,
+  `apps` (every app looked at: rank, ID, name, and whether it has a header) and `headers`
   (the headers collected: names, URLs, kinds; `no` matches the contact sheet)
+- Running it again into the same folder first removes the previous run's outputs there (`NN_<id>.jpg` and `_headers.png`;
+  `headers.json` is overwritten), so the folder holds only this run's results, even when it finds nothing. Files with
+  other names are left alone. This happens only after the ranking was read (with --ids, right away): if the ranking
+  cannot be read, it stops and leaves the earlier survey as it was
 - When the App Store answers HTTP 429 (too many requests), it waits longer each time (RATE_LIMIT_WAITS, or what the
   server asks for) and tries again. Pages it still cannot read are counted and reported at the end
 - The downloaded images are references for layout only. Do not copy their artwork or arrangement, and do not
@@ -23,6 +30,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
 import io
 import json
 import re
@@ -295,6 +303,24 @@ def contact_sheet(items: list[dict], out_dir: Path) -> None:
     sheet.save(out_dir / "_headers.png")
 
 
+OUTPUT_IMAGE = re.compile(r"\d{2,}_\d+\.jpg")  # NN_<id>.jpg, as named in main()
+
+
+def clear_old_outputs(out_dir: Path) -> int:
+    """Remove an earlier run's images and contact sheet from out_dir. Only files named like this script's outputs"""
+    removed = 0
+    for path in out_dir.iterdir():
+        if path.is_file() and (path.name == "_headers.png" or OUTPUT_IMAGE.fullmatch(path.name)):
+            path.unlink()
+            removed += 1
+    return removed
+
+
+def today() -> str:
+    """The day of the survey (YYYY-MM-DD, local time), written to headers.json"""
+    return datetime.date.today().isoformat()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--genre", type=int, help="genre ID (see --list-genres)")
@@ -326,12 +352,14 @@ def main() -> None:
         try:
             apps = top_apps(genre, args.country, args.chart, args.scan)
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as error:
-            apps = []
-            print(f"Could not read the ranking: {error}", file=sys.stderr)
+            raise SystemExit(f"Could not read the ranking: {error}. Nothing in --out was changed; try again later")
         print(f"Looking at the top {len(apps)} apps in genre {genre} ({GENRES.get(genre, '?')}; {args.country} / {args.chart})")
 
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    removed = clear_old_outputs(out_dir)
+    if removed:
+        print(f"Removed {removed} files of the previous survey from {out_dir} (NN_<id>.jpg, _headers.png)")
     found: list[dict] = []
     seen: list[dict] = []  # every app looked at, in order (headers.json's apps)
     without: list[str] = []
@@ -382,6 +410,7 @@ def main() -> None:
         print(f"  {rank:>2} header  id{app_id} {name} ({item['format']} / {item['source']} / {item['width']}×{item['height']}) -> {item['file']}")
 
     summary = {
+        "date": today(),
         "country": args.country,
         "genre": genre,
         "chart": None if args.ids else args.chart,

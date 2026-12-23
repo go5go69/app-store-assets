@@ -1,5 +1,7 @@
 Open this at the start of step 4 of SKILL.md (writing the config and exporting).
 
+If the workflow and Rules of SKILL.md are not in front of you (for example, after the conversation was summarized), open SKILL.md again before going on: it is in the folder one level above the folder of this file (`../SKILL.md` from this file).
+
 # Step 4: write the config and export
 
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
@@ -49,3 +51,5 @@ python3 "<scripts>/render.py" config.json --only creatives
 - Spec summary: `<plugin>/references/specs.md` (sizes, safe area values, sources; with the date checked)
 - Example config: `<plugin>/examples/creatives.example.json`. Samples of outer art and CSS: `<plugin>/examples/creative_backdrop.html` and `creative.css`
 - A worked sample (based on Apple's Food Truck sample code): `<plugin>/examples/sample/` (source and how to try it in its `NOTICE.md`)
+
+**Next:** after the checks of step 4, step 5 of SKILL.md (hand over and upload); it has no file here, so follow step 5 in SKILL.md.
