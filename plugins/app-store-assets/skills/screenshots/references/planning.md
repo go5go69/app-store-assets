@@ -29,7 +29,7 @@ If the workflow and Rules of SKILL.md are not in front of you (for example, afte
   - **Proof figures are different.** A rank, download count, award or rating may be stated in large numerals or as a badge, as 19% of surveyed first slides do ("The first slide does one of four jobs" below). **Use only a figure that is true and whose source the user can show** (the chart, App Store Connect analytics, the award's page). Never invent, round up or estimate one; if there is no source, leave the figure out
 - **When showing several things side by side, make them distinct by color and icon.** In one color they look like "only one thing". Give each newly added thing its own color and make the existing ones neutral, so "what was added" is visible. Carry that color coding through captions, UI and notes
 - **One message per slide.** One caption, one point, matching what happens in the screenshot. A smaller one-line subtitle may support that same point (a title with a subtitle appears on 33% of surveyed listings: 42% in Japan, 25% in the US), but do not use it for a second selling point
-- **When unsure about the composition, propose 2–3 options before making them** (with the question tool, as in "When the user has to choose" in SKILL.md; the content in the preview). Faster than reworking finished slides
+- **When unsure about the composition, propose 2–3 options before making them** (with the question tool, as in "When the user has to choose" in SKILL.md; the content in each option's description, so the user can choose without a preview). Faster than reworking finished slides
 
 
 ## What popular apps do

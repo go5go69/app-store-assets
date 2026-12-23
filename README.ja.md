@@ -175,11 +175,16 @@ Apple の端末のベゼルは [Apple Design Resources](https://developer.apple.
 - Claude がアプリを操作して画面を進めることはしません。シミュレータで撮るときは、画面を出すのはあなたです。
 - ヘッダと検索結果の画像で確かめられるのは、Apple のテンプレートのセーフエリアに収まっているかどうかまでです。最終的な見え方は、App Store Connect のプレビューで確かめてください。
 
+## プライバシーとセキュリティ
+
+このプラグインは、利用者についてのデータを集めません。サーバーも、利用状況の計測や送信の仕組みもありません。どのサイトから何を取りに行き、そのときに何を送るかは [`PRIVACY.md`](PRIVACY.md)(英語)にあります。セキュリティの問題を非公開で報告する方法は [`SECURITY.md`](SECURITY.md)(英語)にあります。
+
 ## ディレクトリ構成
 
 ```
 .claude-plugin/marketplace.json            マーケットプレイスの定義
 plugins/app-store-assets/
+  README.md                                プラグインに同梱する短い説明(英語)
   skills/screenshots/SKILL.md              スクリーンショットのスキル
   skills/screenshots/references/           手順ごとの詳しい説明(必要なときに読む)と、コードから画面を描く手順書(SwiftUI、Flutter)
   skills/creative-assets/SKILL.md          ヘッダと検索結果のスキル

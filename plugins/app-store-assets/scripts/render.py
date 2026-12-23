@@ -33,13 +33,14 @@ import html
 import io
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from pathlib import Path
 
 # Import data_home and pillow_check from this folder. Add it to sys.path ourselves so `python3 -I` (which leaves it out) works too
@@ -366,7 +367,12 @@ def flush_renders(chrome: str) -> dict[Path, str]:
     jobs, _QUEUE[:] = list(_QUEUE), []
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 2)) as pool:
         futures = [(job, pool.submit(render_html, chrome, *job)) for job in jobs]
-        return {job[1]: future.result() for job, future in futures if job[3]}
+        # Once a page has failed for good, do not start the pages still waiting (each could take minutes to time out)
+        wait([future for _, future in futures], return_when=FIRST_EXCEPTION)
+        pool.shutdown(wait=False, cancel_futures=True)
+        # Look at every page's result, not only those with a DOM, so a failure is never passed over
+        doms = {job[1]: future.result() for job, future in futures}
+    return {job[1]: doms[job[1]] for job in jobs if job[3]}
 
 
 def checked_rgb(image: Image.Image, size: tuple[int, int], name: str) -> Image.Image:
@@ -378,6 +384,7 @@ def checked_rgb(image: Image.Image, size: tuple[int, int], name: str) -> Image.I
 
 
 CHROME_ATTEMPTS = 2  # a page Chrome fails to render is tried once more
+CHROME_TIMEOUT = 180  # seconds given to each try (a page normally takes a few seconds)
 
 
 def chrome_failure(cmd: list[str], returncode: int, stderr: bytes, attempts: int = 1, keep: int = 20) -> str:
@@ -403,6 +410,20 @@ def chrome_failure(cmd: list[str], returncode: int, stderr: bytes, attempts: int
     )
 
 
+def chrome_timeout(html_path: Path, attempts: int) -> str:
+    """The message when Chrome did not finish in time in the last of `attempts` tries"""
+    message = (
+        f"Chrome did not finish rendering {html_path.name} within {CHROME_TIMEOUT} seconds, so it was stopped"
+        f" ({attempts} tries). This happens when the Mac is very busy. Render again when it is less busy"
+    )
+    if sys.platform == "darwin" and platform.machine() == "x86_64":
+        message += (
+            ".\nThis Python is built for Intel (x86_64). On an Apple silicon Mac it makes Chrome run under Rosetta, which"
+            " is slower; a Python for Apple silicon avoids this"
+        )
+    return message
+
+
 # The mark the page's own check writes on <html> once it has run (after the images and fonts loaded). A DOM without it
 # means Chrome took the screenshot before the page was ready: the check did not run, and the image may be off as well
 CHECK_MARK = "data-overflow"
@@ -417,15 +438,46 @@ def check_missing(html_path: Path, attempts: int) -> str:
     )
 
 
+# Every page notes on <html> the size it was first laid out at (the script is appended by write_page and removes itself,
+# so it draws nothing). It must be the export size. By default headless Chrome lays a page out about 90px shorter than the
+# window (the height of the browser's own toolbar) and grows it only when it takes the screenshot; when the Mac is busy,
+# parts of the page in the added rows were not painted in time, and the image had an empty band at the bottom (#108)
+VIEWPORT_MARK = "data-viewport"
+VIEWPORT_SCRIPT = (
+    '<script>document.documentElement.setAttribute("data-viewport", innerWidth + "x" + innerHeight);'
+    "document.currentScript.remove()</script>"
+)
+
+
+def write_page(path: Path, page: str) -> None:
+    """Write a page for render_html, with the script that notes its first layout size"""
+    path.write_text(page + VIEWPORT_SCRIPT, encoding="utf-8")
+
+
+def viewport_args(size: tuple[int, int]) -> list[str]:
+    """Chrome arguments that give the page the whole export size from the start (a full screen of exactly that size)"""
+    return ["--start-fullscreen", f"--screen-info={{{size[0]}x{size[1]}}}"]
+
+
+def wrong_viewport(html_path: Path, size: tuple[int, int], viewport: str | None, attempts: int) -> str:
+    """The message when a page was not laid out at the export size in the last of `attempts` tries"""
+    return (
+        f"Chrome laid out {html_path.name} at {viewport or 'an unknown size'} instead of {size[0]}x{size[1]} ({attempts} tries),"
+        " so the bottom of the image could be missing. The image was not exported."
+        ' Update Chrome (or put the path of a newer one in "chrome" in the config) and render again'
+    )
+
+
 def render_html(chrome: str, html_path: Path, out: Path, size: tuple[int, int], dump_dom: bool = False) -> str:
     """Render HTML to PNG with Chrome. With dump_dom, return the DOM after rendering (an HTML string); otherwise empty.
 
-    With dump_dom, the page's check must have run (CHECK_MARK on <html>); if it did not, the page is rendered again,
-    and if it never does, this stops instead of passing an unchecked image
+    The page (written by write_page) must have been laid out at the export size (VIEWPORT_MARK on <html>), and with
+    dump_dom its check must have run (CHECK_MARK). If not, the page is rendered again, and if that does not help, this
+    stops instead of passing an image that may be incomplete or unchecked
     """
     w, h = size
     tmp = out.with_suffix(".raw.png")
-    unchecked = 0
+    problem = ""
     for _ in range(CHROME_ATTEMPTS):
         profile = tempfile.mkdtemp(prefix="appstore-shots-chrome-")  # a profile per run, since they run in parallel
         cmd = [
@@ -441,33 +493,39 @@ def render_html(chrome: str, html_path: Path, out: Path, size: tuple[int, int], 
             "--allow-file-access-from-files",
             "--virtual-time-budget=3000",
             f"--window-size={w},{h}",
+            *viewport_args(size),
             f"--screenshot={tmp}",
-            *(["--dump-dom"] if dump_dom else []),
+            "--dump-dom",
             html_path.resolve().as_uri(),
         ]
         try:
-            result = subprocess.run(
-                cmd, stdout=subprocess.PIPE if dump_dom else subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=180
-            )
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=CHROME_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            result = None  # subprocess.run has already killed Chrome
         finally:
             shutil.rmtree(profile, ignore_errors=True)
-        if result.returncode == 0:
-            if not dump_dom or html_attribute(result.stdout.decode("utf-8", errors="replace"), CHECK_MARK) is not None:
+        if result is None:
+            problem = chrome_timeout(html_path, CHROME_ATTEMPTS)
+        elif result.returncode != 0:
+            # Under heavy load Chrome can hang while shutting down after it has written the page (its watchdog then ends it
+            # with exit code 2; seen with an x86_64 Python on Apple silicon, where Chrome runs under Rosetta)
+            problem = chrome_failure(cmd, result.returncode, result.stderr, CHROME_ATTEMPTS)
+        else:
+            dom = result.stdout.decode("utf-8", errors="replace")
+            viewport = html_attribute(dom, VIEWPORT_MARK)
+            if dump_dom and html_attribute(dom, CHECK_MARK) is None:
+                # Chrome ended normally but before the page's check ran (seen under heavy load)
+                problem = check_missing(html_path, CHROME_ATTEMPTS)
+            elif viewport != f"{w}x{h}":
+                problem = wrong_viewport(html_path, size, viewport, CHROME_ATTEMPTS)
+            else:
                 break
-            # Chrome ended normally but before the page's check ran (seen under heavy load): try again
-            unchecked += 1
-            tmp.unlink(missing_ok=True)
-            continue
-        # Under heavy load Chrome can hang while shutting down after it has written the page (its watchdog then ends it
-        # with exit code 2; seen with an x86_64 Python on Apple silicon, where Chrome runs under Rosetta). Try once more
         tmp.unlink(missing_ok=True)
     else:
-        if result.returncode == 0 or unchecked == CHROME_ATTEMPTS:
-            raise SystemExit(check_missing(html_path, CHROME_ATTEMPTS))
-        raise SystemExit(chrome_failure(cmd, result.returncode, result.stderr, CHROME_ATTEMPTS))
+        raise SystemExit(problem)
     checked_rgb(Image.open(tmp), (w, h), out.name).save(out, optimize=True)
     tmp.unlink()
-    return result.stdout.decode("utf-8", errors="replace") if dump_dom else ""
+    return dom if dump_dom else ""
 
 
 def html_attribute(dom: str, name: str) -> str | None:
@@ -980,7 +1038,7 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
                 for key, value in values.items():
                     page = page.replace("{{" + key + "}}", value)
                 html_path = work / f"slide_{size_key}_{index}.html"
-                html_path.write_text(page, encoding="utf-8")
+                write_page(html_path, page)
                 queue_render(html_path, out, canvas)
                 outputs.append(out)
                 print(f"  {out.relative_to(out_dir)}")
@@ -1030,7 +1088,7 @@ def render_slides(cfg: dict, base: Path, out_dir: Path, work: Path, chrome: str,
                 "DEVICE_RATIO": f"{device.width / device.height:.6f}" if layout == "bezel" else "auto",
             }
             html_path = work / f"slide_{size_key}_{index}.html"
-            html_path.write_text(fill_template("slide.html", values), encoding="utf-8")
+            write_page(html_path, fill_template("slide.html", values))
             out = size_dir / f"{index:02d}_{slide.get('name', 'slide')}.png"
             # Check in the rendered DOM whether the headline runs into the device (the script in templates/slide.html)
             queue_render(html_path, out, canvas, dump_dom=True)
@@ -1123,7 +1181,7 @@ def compare_sheet(shots: list[Path], canvas: tuple[int, int], note: str | None, 
         "NOTE": f'<p class="note">{html.escape(note)}</p>' if note else "", "TILES": tiles,
     })
     html_path = work / "compare.html"
-    html_path.write_text(page, encoding="utf-8")
+    write_page(html_path, page)
     render_html(chrome, html_path, out, (width, height))
 
 
@@ -1222,10 +1280,7 @@ def render_creative(kind: str, spec: dict, cfg: dict, base: Path, out_dir: Path,
     guide_path = work / f"{kind}_safe.png"
     for show_safe, path in [(False, out), (True, guide_path)]:
         html_path = work / f"{kind}_{'safe' if show_safe else 'final'}.html"
-        html_path.write_text(
-            fill_template("creative.html", values | {"SHOW_SAFE": "block" if show_safe else "none"}),
-            encoding="utf-8",
-        )
+        write_page(html_path, fill_template("creative.html", values | {"SHOW_SAFE": "block" if show_safe else "none"}))
         dom = render_html(chrome, html_path, path, (w_px, h_px), dump_dom=show_safe)
     guide = Image.open(guide_path)
     guide.resize((guide.width // 3, guide.height // 3), Image.LANCZOS).save(out_dir / f"_preview_{kind}_safe_area.png")

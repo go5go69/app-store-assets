@@ -34,7 +34,7 @@ Also:
 ## When the user has to choose
 - **Keep the report of findings apart from the questions.** First tell what you found in prose (supported devices, specs, bezels, working-folder candidates, check results). Then ask what needs choosing with the question tool (AskUserQuestion). Do not tack questions onto the end of the report
 - Ask with the tool: how to present the screens and the per-slide additions (step 3, after showing the comparison image), how to get the raw screenshots (when checks found problems and the choice is retake / redraw / use as is), and the set of screenshots with their captions (step 1, "what to show"). Other questions with fixed answers (where to put the working folder, etc.) may also use the tool
-- For options with a lot in them, such as a set of screenshots, put the content in the preview, not the option description (order, caption and subtitle of each screenshot)
+- **Write each option's description so that the user can choose from the descriptions alone.** For a set of screenshots: every slide in order with its caption, kept short (e.g. "1 Orders at a glance → 2 Build your own donut → 3 See what sells best"), not just the idea behind the set. A `preview` may add to it, but some screens refuse it: if the tool does, ask the same question again without `preview`. Do not rely on reply text before the question to show the options
 - Stay within the tool's limits: up to 4 questions per call, 2–4 options per question. The tool adds "Other" (free text) itself, so do not add it as an option; users who want to change the wording can write there. With 5 or more options, narrow them down first or ask in two rounds
 - Without the tool, ask the same thing in prose, with numbered options
 

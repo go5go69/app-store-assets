@@ -174,11 +174,16 @@ The downloaded images belong to other developers. They stay in your working fold
 - Claude does not tap through your app to reach screens. When screens come from the Simulator, you bring them up.
 - Header and search result images are checked against Apple's template safe area only. Check the final look in the App Store Connect preview.
 
+## Privacy and security
+
+The plugin collects no data about you and has no server, analytics or telemetry. Which sites it fetches from and what the requests contain: [`PRIVACY.md`](PRIVACY.md). To report a security problem privately: [`SECURITY.md`](SECURITY.md).
+
 ## Repository layout
 
 ```
 .claude-plugin/marketplace.json            marketplace manifest
 plugins/app-store-assets/
+  README.md                                short description that ships with the plugin
   skills/screenshots/SKILL.md              screenshots skill
   skills/screenshots/references/           details of each step, read when needed, and guides for drawing screens from code (SwiftUI, Flutter)
   skills/creative-assets/SKILL.md          header and search result skill
