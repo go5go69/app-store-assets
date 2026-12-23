@@ -17,6 +17,7 @@ python3 "<scripts>/render.py" config.json --only slides              # all sizes
 - A single word longer than a line (in languages that separate words with spaces) makes that headline smaller so the word fits on one line (down to 60%); if it still does not fit, the word breaks in the middle. Both print a `Note:` naming the slide. Use a shorter word, so the headline keeps the same size as the other slides
 - With a config mistake (an unknown `sizes` key, a missing `bezels` entry, a `--size` not in `sizes`) or a file named in the config that does not exist (fonts, `screenshot`, `html`, `background_html`, `extra_css`), it stops before exporting with `Fix the config: <path>` and a list of the keys and paths (`Files named in the config were not found:` … `(looked at: <absolute path>)`). Fix as it says. An invalid `lang` stops it the same way
 - Check the `_preview_*.png` (scaled-down images side by side): caption line breaks, consistent device positions, stray placeholder text, and **whether each slide says something different when lined up**
+- If the user asks for another form after seeing the slides (e.g. upright instead of tilted), offer the additions it newly allows once more before exporting again (step 3 of SKILL.md)
 - Exported images are RGB (no transparency) and their sizes are checked
 
 ## Troubleshooting
@@ -27,6 +28,7 @@ python3 "<scripts>/render.py" config.json --only slides              # all sizes
 - The caption runs to 3+ lines and hides behind the device or the frameless card (`render.py` prints `Note: the headline of … runs into the device`; a tilted card is compared by its real corners, and a `callout` by its own corners): shorten the text or move the `\n` line break (the template's height is fixed for a 2-line title + 1-line subtitle; the device size does not change)
 - Elements overlap on iPad: the template makes captions smaller on wide screens, but a slide without a device (`html`) needs its own iPad layout
 - Text renders in an unexpected font or with the wrong glyph forms (e.g. Japanese drawn as Chinese): check `lang` (step 5). With nothing in `style.fonts`, the default font for that language is used. If a path written there has no file, it stops before exporting
+- `Note: … does not have these letters of the headlines: …`: the font in `style.fonts` lacks them, and they would come out in another typeface. Remove `style.fonts` (the default font for the language is used for every headline) and tell the user in a line. `could not read which letters … has`: look at the headlines in the image; only OTF / TTF files can be checked
 - `Note: the headlines use Chinese characters without kana, so they are rendered as Simplified Chinese`: set `lang` (`zh-Hans`, `zh-Hant` or `ja`)
 - Images in `background_html` or `extra_css` do not show: `{{BASE}}` has no trailing `/`. Write `{{BASE}}/art/bg.png`
 - `Chrome not found`: add `"chrome": "<path to the executable>"` to the config

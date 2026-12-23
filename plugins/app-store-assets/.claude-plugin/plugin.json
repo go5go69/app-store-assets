@@ -1,6 +1,6 @@
 {
   "name": "app-store-assets",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Render App Store product page headers and search result images (iOS 27), plus screenshots in official Apple bezels or frameless, at exact pixel sizes from a config file",
   "author": { "name": "go5go69" },
   "license": "MIT",

@@ -33,7 +33,7 @@ Also:
 
 ## When the user has to choose
 - **Keep the report of findings apart from the questions.** First tell what you found in prose (supported devices, specs, bezels, working-folder candidates, check results). Then ask what needs choosing with the question tool (AskUserQuestion). Do not tack questions onto the end of the report
-- Ask with the tool: how to present the screens and the per-slide additions (step 3, after showing the comparison image), how to get the raw screenshots (when checks found problems and the choice is retake / redraw / use as is), and the set of screenshots with their captions (step 1, "what to show"). Other questions with fixed answers (where to put the working folder, etc.) may also use the tool
+- Ask with the tool: how to present the screens, the background and the per-slide additions (step 3, after showing the comparison image), how to get the raw screenshots (when checks found problems and the choice is retake / redraw / use as is), and the set of screenshots with their captions (step 1, "what to show"). Other questions with fixed answers (where to put the working folder, etc.) may also use the tool
 - **Write each option's description so that the user can choose from the descriptions alone.** For a set of screenshots: every slide in order with its caption, kept short (e.g. "1 Orders at a glance → 2 Build your own donut → 3 See what sells best"), not just the idea behind the set. A `preview` may add to it, but some screens refuse it: if the tool does, ask the same question again without `preview`. Do not rely on reply text before the question to show the options
 - Stay within the tool's limits: up to 4 questions per call, 2–4 options per question. The tool adds "Other" (free text) itself, so do not add it as an option; users who want to change the wording can write there. With 5 or more options, narrow them down first or ask in two rounds
 - Without the tool, ask the same thing in prose, with numbered options
@@ -45,6 +45,7 @@ Also:
 - How to get the raw screenshots: check whether the app's code is at hand and there is a guide for it (step 2). If both, say you can draw the screens from code; otherwise ask whether the user already has screenshots
 - Supported devices: an app that also runs on iPad **must also have iPad 13-inch screenshots** (check with the `xcodebuild` command in the file)
 - Current specs (`${CLAUDE_PLUGIN_ROOT}/references/specs.md`), and the working folder: **ask whether the user wants it somewhere else before** creating it
+- Caption font: **the app's own font, without asking** (find its files in the code and copy them; what to do when there is none or a letter is missing: the file)
 - What to show: propose sets of screenshots with caption wording and **have the user choose before making them** (open `${CLAUDE_PLUGIN_ROOT}/skills/screenshots/references/planning.md` before proposing). What a caption claims must match the actual app
 
 ### 2. Get the raw screenshots
@@ -63,14 +64,17 @@ Claude does not, as a rule, operate the app itself to reach screens. Names and t
 - **Render the comparison image** (`render.py config.json --compare`) **and show it first** (open it with Read, give its path). Do not open with "bezel or no bezel"
 - **Ask with the question tool, in two questions**: first the family (Upright, Tilted, In depth, Apple's official bezel, as equal options, naming their numbers in the image); then, unless the official bezel was chosen, larger running off the bottom or the whole screen
 - **Put the recommended option first, with "(Recommended)" and the reason**, chosen from the app and its screens as the file says
-- **Once the form is answered, ask about per-slide additions with the question tool, as a question of its own** (its options depend on the form: never in the same turn as the form questions). Options from this user's screens, naming the slides: `callout` (e.g. "Slide 3: enlarge the newest order row") and `span` (e.g. "Join slides 1 and 2 (card)"), and always "No additions". Recommended option first, with "(Recommended)" and the reason; if nothing suits, "No additions" first, with the reason. Offer only what the chosen form allows (forms.md). Tilted or depth highlights: in the same question or a line with it
-- **With the official bezel, do not ask about additions**: neither works on it
+- **Once the form is answered, ask about the background and the per-slide additions: two questions in one call** (never in the same turn as the form questions). Recommended option first, with "(Recommended)" and the reason
+- **Background**: 2–3 options taken from the app's own surfaces, materials and colors, each saying the color, the material and where in the app it is from. One color and material for the whole set, not a different color per slide
+- **Additions** (their options depend on the form): options from this user's screens, naming the slides: `callout` (e.g. "Slide 3: enlarge the newest order row") and `span` (e.g. "Join slides 1 and 2 (card)"), and always "No additions". If nothing suits, "No additions" first, with the reason. Offer only what the chosen form allows (forms.md). Tilted or depth highlights: in the same question or a line with it. Look at every slide before offering `callout`: it suits slides whose caption is about one small part of the screen
+- **If the form changes later** (even after exporting, for the whole set or some slides) **and `callout` or `span` becomes possible on slides where it was not, offer the additions once more, one time**, with the question tool, before exporting again
+- **With the official bezel, ask only about the background**: no addition works on it
 
 ### 4. Get the bezels (not bundled)
 Only if the official bezel was chosen. **Open `${CLAUDE_PLUGIN_ROOT}/skills/screenshots/references/bezels.md` now.** Bezels are kept in `~/Library/Application Support/app-store-assets/bezels/`. **Confirm with the user before running `fetch_bezels.sh` with `--accept-license`.**
 
 ### 5. Write the config
-If the slides are frameless and the additions were not asked in step 3, go back and ask before writing the config.
+If the background (or, for frameless slides, the additions) was not asked in step 3, go back and ask before writing the config.
 **Open `${CLAUDE_PLUGIN_ROOT}/skills/screenshots/references/config.md` now** (and `forms.md` for frameless keys). Start from `${CLAUDE_PLUGIN_ROOT}/examples/config.example.json`, or add to a `config.json` from the `creative-assets` skill.
 
 ### 6. Export and check
@@ -85,6 +89,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render.py" config.json --only slides     
 ### 7. Hand over to the user
 - Output location, count and sizes, and where they go in App Store Connect (the 6.9-inch and 6.3-inch iPhone slots and the 13-inch iPad slot)
 - **What publishing depends on**: if the screenshots show features or data not yet in production (new content, etc.), say clearly "do not publish until that is in production"
+- The caption font, in a few words (and to check its license when it is someone else's)
 - About the raw screenshots: images used despite a warning from the checks (slightly cut off, rough, inconsistent status bar), and the list of differences from the real device for screens drawn from code (missing ads, etc.; the list shown in step 2, path 1)
 - Any license agreed on the user's behalf, Simulator settings restored
 - **Temporary files**: delete the folders and files this session created outside the working folder (under `/tmp` etc.) and say what was deleted; for any not deleted, say where they are. Never delete what the user brought or what existed before. Backups inside the working folder (`raw_prev_…`, `config.prev_…`, etc.) are kept: say where they are

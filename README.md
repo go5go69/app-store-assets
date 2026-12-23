@@ -90,7 +90,7 @@ Or call a skill by name:
 
 Claude asks before it starts (which devices, where the working folder goes, which captions) and, once the screens are in, how to present them (from an image of your screen in every form), then writes a `config.json` and renders from it. Both skills share one working folder (by default `~/Desktop/<AppName>_v<version>_store/`, with `source/` for assets and the config and `store_assets/` for the output) and one `config.json`, so a later release starts from the previous one.
 
-The headline and the text below it can also use the font your app uses. If the app's code is not at hand, give Claude the font files (OTF or TTF).
+Headlines and the text below them use your app's own font when its files are in the app's code. If the code is not at hand, or the app loads its font from the internet, give Claude the font files (OTF or TTF). Otherwise the system font for the language is used.
 
 The app's screens (the images that go into the bezel) come from one of three places, picked per screen:
 

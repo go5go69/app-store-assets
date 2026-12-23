@@ -225,7 +225,7 @@ Exception: Failed to load font with url: https://fonts.gstatic.com/s/a/<hash>.tt
 4. Run again, and repeat 3 until no `google_fonts was unable to load font` remains, so that every typeface and weight the screens use is loaded. Export only then
 - **If a font cannot be downloaded** (no network, the URL fails), do not export those screens with squares or another typeface. Tell the user, and take them on another path (the user's images, or the Simulator; path 2 or 3 in SKILL.md)
 - **If the line for a font remains although its file is in the folder**, do not repeat 3 any further; treat it as a font that cannot be downloaded (above). Older google_fonts versions may read a different asset list, which this does not cover. Checked with google_fonts 8.2.1
-- Do not put the files in the app's repository, and do not change its `pubspec.yaml` or assets. Delete the folder when done
+- Do not put the files in the app's repository, and do not change its `pubspec.yaml` or assets. If the captions use the app's font (step 1), copy the headline and body fonts into the working folder's `source/fonts/` first. Delete the folder when done
 - Google Fonts typefaces are distributed under open licenses (mostly the SIL Open Font License); here they are only downloaded to the user's Mac and read there, not redistributed. Licenses can differ per typeface; if in doubt, check the typeface's page on Google Fonts
 
 ```dart

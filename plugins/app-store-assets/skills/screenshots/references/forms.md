@@ -9,7 +9,7 @@ If the workflow and Rules of SKILL.md are not in front of you (for example, afte
 ## Choose how to present the screens (step 3)
 Ask this now, once the raw screenshots are in and before getting bezels (step 4), even if the user did not bring it up. **Show what each form looks like with the user's own screen first, then ask.** Do not open with "bezel or no bezel": without seeing the frameless forms, the familiar bezel gets picked.
 
-1. **Render the comparison.** Write the config as in step 5, with `sizes`, `style` and `slides` (screenshots and captions as planned in step 1) but without `layout` (bezels are not needed for this), and run:
+1. **Render the comparison.** Write the config as in step 5, with `sizes`, `style` (as background, the one you will recommend in 4) and `slides` (screenshots and captions as planned in step 1) but without `layout` (bezels are not needed for this), and run:
    ```sh
    python3 "<scripts>/render.py" config.json --compare
    ```
@@ -24,14 +24,30 @@ Ask this now, once the raw screenshots are in and before getting bezels (step 4)
      - Tilting suits 1–2 highlight slides rather than the base of the set ("Planning the set" in planning.md). Recommend the tilted family as the base only when the user wants a livelier set
      - In depth: when the user wants the set to look more three-dimensional than a flat tilt, and the screens have no small or important text along one side (that side recedes)
      - The official bezel: when the user wants the screens shown in a real iPhone / iPad
-4. **Unless the official bezel was chosen, ask about per-slide additions with the question tool, as a question of its own** (after the form is answered, as the options depend on it: never in the same turn as the two above, and not a line tacked onto a report). What to offer for each kind: "Planning the set" in planning.md
+4. **Ask about the background and the per-slide additions, as two questions in one call of the question tool** (after the form is answered, as the additions depend on it: never in the same turn as the two above, and not a line tacked onto a report). With the official bezel, ask only about the background.
+
+   **Background**: "Choosing the background" below. 2–3 options, the recommended one first, with "(Recommended)" and the reason. Each description says the color, the material (or "plain") and **where in the app it comes from** (e.g. "Cream paper with a faint grain, like the note cards on the home screen")
+
+   **Additions** (not with the official bezel). What to offer for each kind: "Planning the set" in planning.md
    - Name the slide and what is added, from this user's screens: `callout` (e.g. "Slide 3: enlarge the newest order row, across") and `span` (e.g. "Join slides 1 and 2 (`card`): the truck screen runs into slide 2"). Always include "No additions"
    - Additions can be combined (a `callout` and a `span`): make the question multi-select, or make an option that combines them. Stay within 2–4 options
    - **Put the recommended option first, with "(Recommended)" and the reason.** When nothing suits these screens, put "No additions" first, with the reason
    - Offer only what the chosen form allows: `callout` only on `card` / `bleed` slides; a `card` span not with `depth` / `depth-bleed` (offer `backdrop` there) and its slides take no `callout`; `backdrop` with every frameless form ("Config keys for frameless slides" below)
    - Tilted or depth highlights for 1–2 slides (when the base is `bleed`): in the same question, or in a line with it
-   - **With the official bezel, do not ask**: neither `callout` nor `span` works on it
-5. Write the chosen form as the top-level `layout`, and the chosen additions on their slides (step 5). Fetch bezels (step 4) only if the official bezel was chosen
+   - **With the official bezel, do not ask about additions**: neither `callout` nor `span` works on it
+   - **Before offering `callout`, go through every slide**: does its caption point at one small part of the screen (a number, a badge, one row, a button)? Offer it for those, not just for the first one found. When the form rules it out on such a slide, say so in a line
+   - **When the form changes later** (the user asks for upright instead of tilted, frameless instead of the bezel, or another form on some slides; also after exporting), check what the new form newly allows: `callout` on slides that are now `card` / `bleed`, `span` on slides that are now frameless. If something suits, offer it **once more, one time**, with the question tool, before exporting again: go through every slide again, name the slide and the part, and include "No additions". Do not ask again about additions the user already turned down on slides where they were possible, and do not ask about the background again
+5. Write the chosen form as the top-level `layout`, the chosen background in `style` (and `background_html` for a material), and the chosen additions on their slides (step 5). Fetch bezels (step 4) only if the official bezel was chosen
+
+## Choosing the background
+Look before choosing: read the code of the app's surfaces (a table, paper, cloth, wallpaper, a photo; theme colors, background images, `CustomPainter` / `Canvas` drawing) and look at the ground color of the raw screenshots.
+
+- **One color and one material for the whole set.** Do not give each slide its own color or gradient. Change the color between slides only when it carries a meaning (e.g. one color per mode, as in the app) or the user asked for it
+- Options come from the app: its surface or material, its brand color, a darker or lighter tone of the screens' ground color. Do not offer colors the app does not have
+- Offer a material (grain, weave, wood) **only when the app has that material**. A flat, plain app gets a plain color, or a gradient within that one color
+- The screens must stand out from the background (a cream screen on the same cream gets lost: go a few steps darker or use the brand color), and the headline must read easily on it
+- If the user already said what background they want, use it and do not ask. When a previous release's config was carried over, its background is the first option
+- How to make a material: "A background with a material" in config.md (step 5)
 
 ## The forms
 The forms:
@@ -66,12 +82,15 @@ Enlarges one part of the screen (a row, a card, a button, a number) and lays it 
 - **Which part**: the thing the caption talks about, as it actually is on that screen. `across` for a row or card that spans the screen; `left` / `right` for a small part, on the side where it is (or the side with less to hide)
 - **The part is the real screen.** It is cut from the slide's own screenshot, so nothing made up can get in. Do not add made-up UI, redrawn parts or badges with `extra_css` or `background_html`; if the part the user wants is not on the screen, take or draw a screen that has it (step 2)
 - **Getting `crop`** (pixels of the raw screenshot, `[x, y, width, height]`):
-  - From an image (any path): open the raw screenshot, find the part's edges, and measure. A small Pillow script that prints the size and checks a few rows and columns of pixels is quicker and more exact than guessing from the picture. Take the part's whole background (the card's rounded edge, the row's full width), not just its text
+  - From an image (any path): open the raw screenshot, find the part's edges, and measure. A small Pillow script that prints the size and checks a few rows and columns of pixels is quicker and more exact than guessing from the picture. What to take depends on `place`:
+    - `across`: the part's whole background (the card's rounded edge, the row's full width), not just its text
+    - `left` / `right`: the small part itself, by its own shape (the whole button, badge or label, not just its text and not the row behind it), with a small margin that is **about the same on all four sides**. Measure the part's edges and add the same number of pixels to each
   - Drawing from code (path 1): the screen's code (padding, row heights, the order of views) tells roughly where the part is; still measure it on the drawn image
-  - Check the cut by saving just that crop and looking at it before exporting
+  - Check the cut by saving just that crop and looking at it before exporting. For `left` / `right`, the part sits in the middle, with no empty strip of the row on one side
   - `crop` is in the pixels of that slide's raw screenshot. When a size uses another screenshot (`by_size` swapping `screenshot`, e.g. iPad), write a `callout` measured on that screenshot in the same `by_size`. A `crop` outside the other image stops the export, but one that fits inside cuts a different part; `render.py` prints a `Note:` when a size swaps the screenshot but keeps the slide's `callout`
 - **Look at the exported slide for what the part covers.** It stays at its own height and is larger than the original, so it hides what is around it. It must not hide the screen's title or what the caption talks about. If it does, use the other side (`left` / `right`), a smaller part, or another slide
-- The original part stays on the screen as is, under or next to the enlarged one (it is not dimmed)
+- **Check that the margins around the enlarged part are even**: it must not sit to one side of its box. If they are uneven, measure again and fix `crop`
+- The original part stays on the screen as is, under or next to the enlarged one (it is not dimmed). If an edge of the original peeks out beside a `left` / `right` part, widen the margin by the same amount on all four sides, never on one side only
 - `render.py` checks the headline against the enlarged part as well as the card
 
-**Next:** once the form is chosen (and, unless it is the official bezel, the additions question is answered): step 4 of SKILL.md (get the bezels; open `bezels.md`) only when the official bezel was chosen, otherwise step 5 (write the config; open `config.md`). If you opened this file during step 5, go back to step 5.
+**Next:** once the form is chosen and the background (and, unless it is the official bezel, the additions) is answered: step 4 of SKILL.md (get the bezels; open `bezels.md`) only when the official bezel was chosen, otherwise step 5 (write the config; open `config.md`). If you opened this file during step 5, go back to step 5.

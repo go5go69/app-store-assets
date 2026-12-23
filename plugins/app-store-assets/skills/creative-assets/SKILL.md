@@ -39,7 +39,7 @@ Scripts, templates, the spec summary and example configs are in the plugin root,
 
 ### 1. Check and ask first
 **Open `${CLAUDE_PLUGIN_ROOT}/skills/creative-assets/references/check-first.md` now.** Settle these before starting; finding out later means redoing work:
-- Assets: a logo (a wordmark, or a mark with the wordmark; never the app icon as is), brand colors, fonts, art. When the user has only the app icon, say so and let them choose how to go on, with the question tool
+- Assets: a logo (a wordmark, or a mark with the wordmark; never the app icon as is), brand colors, art. **Font for text: the app's own, without asking** (find its files in the code and copy them; exceptions in the file). When the user has only the app icon, say so and let them choose how to go on, with the question tool
 - Genre (the App Store Connect category), slots to make (header and search result by default), current specs (`${CLAUDE_PLUGIN_ROOT}/references/specs.md`)
 - Working folder: **ask whether the user wants it somewhere else before** creating it; carry over a config from the `screenshots` skill or a previous version
 
@@ -66,6 +66,7 @@ Check:
 
 ### 5. Hand over and upload
 - Output location and the images made (`header_3840x1646.png`, `search_3840x2560.png`). They are PNG, as the header and universal slots require (search results also accept JPEG). The `_preview_*.png` are for review; do not upload them
+- The font used for text, in a few words (and to check its license when it is someone else's)
 - If the logo was enlarged beyond its original size (`render.py` warned), remind the user it may look blurry
 - Where to upload in App Store Connect: on the Header and Search Results tab, the header image goes under Header and the search result image under Search Results. If `universal` was made, upload it as the header and turn on "Use header asset in search results"
 - Subject to App Review (guideline 2.3.14). While the app has no approved version, the assets go in the same submission as the first app version; after that they can also be submitted on their own from the Asset Library. Shown only on iOS 27 / iPadOS 27 and later

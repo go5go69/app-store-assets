@@ -19,6 +19,7 @@ Usage:
 - Exported PNGs have no transparency (RGB) and their sizes are checked (one summary line at the end)
 - Headline language: `lang` in the config (e.g. "en", "ja", "zh-Hans", "zh-Hant", "ko"), or guessed from the
   headlines when absent. It sets <html lang>, the default fallback font and the line-break rules
+- Fonts in `style.fonts`: reports letters of the titles and subtitles that the font does not have
 - Header / search images: reports content that spills out of the safe area (outlined in red in the preview image)
 - Screenshots: reports slides whose headline runs into the device, the frameless card or its callout (overflowing lines hide behind it)
 - Config mistakes (unknown sizes, missing bezels) and missing files are reported before anything is rendered
@@ -53,6 +54,7 @@ pillow_check.require_pillow()
 from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 import data_home  # noqa: E402
+import font_letters  # noqa: E402
 
 # Plugin root (parent of scripts/ and templates/). Scripts and templates are shared by both skills
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
@@ -309,6 +311,49 @@ def guess_lang(texts: list[str]) -> tuple[str, str]:
 def headline_lang(cfg: dict) -> str:
     """The `lang` in the config, or the language guessed from the headlines"""
     return cfg.get("lang") or guess_lang(headline_texts(cfg))[0]
+
+
+def font_notes(cfg: dict, base: Path, do_slides: bool, do_creatives: bool) -> list[str]:
+    """Notes on letters of the titles and subtitles that their font (style.fonts) does not have.
+
+    Such letters are drawn in the fallback font, so one headline would mix two typefaces. Reads only `title` and
+    `subtitle`, not the text inside html / content_html. Call after check_config (the font files exist)
+    """
+    texts: dict[tuple[str, str], str] = {}  # (config key, font path) -> the text drawn with it
+
+    def add(style: dict, spec: dict) -> None:
+        fonts = style.get("fonts", {})
+        if "html" in spec or spec.get("content_html"):
+            return
+        subtitle = spec.get("subtitle") or ""
+        # As in the templates: titles and **emphasis** use bold, the rest of a subtitle regular (bold when there is none)
+        parts = [("bold", (spec.get("title") or "") + "".join(re.findall(r"\*\*(.+?)\*\*", subtitle)))]
+        parts.append(("regular" if fonts.get("regular") else "bold", re.sub(r"\*\*.+?\*\*", "", subtitle)))
+        for key, text in parts:
+            if fonts.get(key):
+                place = (f"style.fonts.{key}", fonts[key])
+                texts[place] = texts.get(place, "") + text.replace("**", "")  # the marks are not drawn
+
+    style = cfg.get("style", {})
+    if do_slides:
+        for slide in cfg.get("slides", []):
+            for spec in (slide, *(slide | sized for sized in slide.get("by_size", {}).values())):
+                add(style | spec.get("style", {}), spec)
+    if do_creatives:
+        for _, spec in creative_specs(cfg).values():
+            add(style, spec)
+    notes = []
+    for (key, path), text in texts.items():
+        missing = font_letters.missing_letters(base / path, text)
+        if missing is None:
+            notes.append(f"Note: could not read which letters {path} ({key}) has. Check in the images that no headline mixes two typefaces")
+        elif missing:
+            shown = " ".join(missing[:20]) + (f" and {len(missing) - 20} more" if len(missing) > 20 else "")
+            notes.append(
+                f"Note: {path} ({key}) does not have these letters of the headlines: {shown}. They would be drawn in another"
+                " font, mixing two typefaces. Remove style.fonts to use the default font for this language, and tell the user"
+            )
+    return notes
 
 
 def style_values(cfg: dict, base: Path) -> dict[str, str]:
@@ -1378,6 +1423,8 @@ def compare(cfg: dict, base: Path, config_path: Path, args: argparse.Namespace) 
         cfg["lang"], note = guess_lang(headline_texts(cfg))
         if note:
             print(note)
+    for note in font_notes(cfg, base, True, False):
+        print(note)
     out_dir = (base / cfg.get("output_dir", "out")).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     chrome = chrome_path(cfg)
@@ -1420,6 +1467,8 @@ def main() -> None:
         cfg["lang"], note = guess_lang(headline_texts(cfg))
         if note:
             print(note)
+    for note in font_notes(cfg, base, do_slides, do_creatives):
+        print(note)
     out_dir = (base / cfg.get("output_dir", "out")).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     chrome = chrome_path(cfg)
