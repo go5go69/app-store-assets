@@ -7,7 +7,7 @@ If the workflow and Rules of SKILL.md are not in front of you (for example, afte
 "Step N" means the step of that number in SKILL.md. Paths here are not expanded: `<plugin>` is the plugin root and `<scripts>` its `scripts/`, as written at the top of SKILL.md.
 
 ## Get the bezels
-Skip this step unless the official bezel was chosen in step 3 (a set where every slide is frameless needs no bezels).
+Skip this step unless the official bezel was chosen in step 3 (the 3D device and frameless slides need no bezels).
 
 Apple's license does not allow redistributing bezels, so this plugin does not include them. Keep them in this Mac's shared folder `~/Library/Application Support/app-store-assets/bezels/` and reuse them (the path has a space; quote it in the shell).
 

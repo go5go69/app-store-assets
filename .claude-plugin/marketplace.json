@@ -4,13 +4,13 @@
     "name": "go5go69"
   },
   "metadata": {
-    "description": "Build App Store assets for iOS apps: product page headers, search result images, and screenshots framed or frameless"
+    "description": "Build App Store assets for iOS apps: product page headers, search result images, and iPhone and iPad screenshots on a 3D phone or tablet, or in Apple's bezels"
   },
   "plugins": [
     {
       "name": "app-store-assets",
       "source": "./plugins/app-store-assets",
-      "description": "Render App Store product page headers and search result images (iOS 27), plus screenshots in official Apple bezels or frameless, at exact pixel sizes from a config file"
+      "description": "Render App Store product page headers and search result images (iOS 27), plus iPhone and iPad screenshots on a 3D phone or tablet, or in official Apple bezels, at exact pixel sizes from a config file"
     }
   ]
 }

@@ -5,6 +5,10 @@
 <style>
   @font-face { font-family: "AppBold"; src: url("{{FONT_BOLD}}"); font-weight: 700; }
   @font-face { font-family: "AppRegular"; src: url("{{FONT_REGULAR}}"); font-weight: 400; }
+  /* A slide's name is a class of <body>, so that one slide can be restyled (.<name> .caption { … } in extra_css), and it
+     may be the class of a part (title, caption). So no rule here may match <body> by a class: the rules of the parts start
+     with ":where(body) " (inside <body>; it adds no specificity), and the slide's own state (layout, lean) is read from
+     data-state, not from the same words in the class, which are there for extra_css */
   :root { --w: {{W}}px; --h: {{H}}px; --u: calc(var(--w) / 100); }
   html, body { margin: 0; padding: 0; }
   body {
@@ -18,13 +22,13 @@
   }
   /* The headline sits outside (above) the device. No text over the device (Apple's marketing guidelines) */
   /* Fixed headline height, so the device has the same size and position on every slide (2 title lines + 1 subtitle line) */
-  .caption {
+  :where(body) .caption {
     box-sizing: border-box; width: 100%; flex: none;
     height: calc(var(--u) * 46);
     padding: calc(var(--u) * 11) calc(var(--u) * 6) 0;
     text-align: center;
   }
-  .title {
+  :where(body) .title {
     margin: 0;
     font-size: calc(var(--u) * 8.6);
     line-height: 1.32;
@@ -34,8 +38,8 @@
        overflow-wrap: a word longer than the whole line still breaks instead of running off the page */
     word-break: keep-all; overflow-wrap: anywhere;
   }
-  .title .hl { color: {{ACCENT}}; }
-  .subtitle {
+  :where(body) .title .hl { color: {{ACCENT}}; }
+  :where(body) .subtitle {
     margin: calc(var(--u) * 2.6) 0 0;
     font-family: "AppRegular", {{FONT_FALLBACK}};
     font-size: calc(var(--u) * 4.3);
@@ -43,36 +47,36 @@
     color: {{SUBTEXT}};
     word-break: keep-all; overflow-wrap: anywhere;
   }
-  .subtitle .hl { color: {{ACCENT}}; font-family: "AppBold", {{FONT_FALLBACK}}; }
+  :where(body) .subtitle .hl { color: {{ACCENT}}; font-family: "AppBold", {{FONT_FALLBACK}}; }
   /* Chinese has no spaces: break between characters, keeping punctuation off the line starts */
-  :lang(zh) .title, :lang(zh) .subtitle { word-break: normal; line-break: strict; }
+  :where(body) .title:lang(zh), :where(body) .subtitle:lang(zh) { word-break: normal; line-break: strict; }
   /* Show the whole device: no tilt, no shadow, no cropping */
-  .device-area {
+  :where(body) .device-area {
     flex: 1; min-height: 0; width: 100%;
     display: flex; align-items: center; justify-content: center;
     padding: calc(var(--u) * 3) 0 calc(var(--u) * 7);
     box-sizing: border-box;
   }
-  .device-area img {
+  :where(body) .device-area img {
     height: 100%; max-width: 86%;
     aspect-ratio: {{DEVICE_RATIO}};
     object-fit: contain;
   }
   /* On wider canvases such as iPad, a smaller headline leaves more room for the device */
   @media (min-aspect-ratio: 2/3) {
-    .caption { height: calc(var(--u) * 27); padding-top: calc(var(--u) * 6); }
-    .title { font-size: calc(var(--u) * 5.8); }
-    .subtitle { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.9); }
-    .device-area { padding: calc(var(--u) * 1) 0 calc(var(--u) * 5); }
+    :where(body) .caption { height: calc(var(--u) * 27); padding-top: calc(var(--u) * 6); }
+    :where(body) .title { font-size: calc(var(--u) * 5.8); }
+    :where(body) .subtitle { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.9); }
+    :where(body) .device-area { padding: calc(var(--u) * 1) 0 calc(var(--u) * 5); }
   }
   /* The per-slide background (background_html) goes behind the headline and the device */
-  .bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  .caption, .device-area { position: relative; z-index: 1; }
+  :where(body) .bg-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  :where(body) .caption, :where(body) .device-area { position: relative; z-index: 1; }
   /* Frameless layouts (card, bleed, tilt, tilt-bleed): the screen itself as a card with rounded corners. No device is
      drawn (no bezel, no drawn frame), and the official bezel is never tilted or cropped. The look is set by variables:
      --radius (corner radius as a share of the card width), --tilt (angle), --bleed-w (card width in bleed layouts, as a
      share of the canvas width) and --edge (shadow / hairline, so a light screen on a light background keeps its edge) */
-  .layout-frameless {
+  [data-state~="layout-frameless"] {
     --radius: 0.08;
     --tilt: 0deg;
     --lean: 1;
@@ -82,10 +86,10 @@
     --side: calc(var(--u) * 7);
     --edge: 0 0 0 calc(var(--u) * 0.2) rgba(128, 128, 128, 0.35), 0 calc(var(--u) * 1.5) calc(var(--u) * 5) rgba(0, 0, 0, 0.30);
   }
-  .layout-frameless.layout-tilted { --tilt: 8deg; }
-  .layout-frameless.layout-lean-left { --lean: -1; }
-  .layout-frameless .device-area { display: block; padding: 0; container-type: size; }
-  .frameless-card {
+  [data-state~="layout-frameless"][data-state~="layout-tilted"] { --tilt: 8deg; }
+  [data-state~="layout-frameless"][data-state~="layout-lean-left"] { --lean: -1; }
+  [data-state~="layout-frameless"] .device-area { display: block; padding: 0; container-type: size; }
+  :where(body) .frameless-card {
     position: absolute; overflow: hidden;
     /* Whole card: as large as fits in the area below the headline, rotated (the rotated outline fits too) */
     --ah: calc(100cqh - var(--gap-top) - var(--gap-bottom));
@@ -103,60 +107,60 @@
     box-shadow: var(--edge);
   }
   /* Bleed: a larger card whose top starts below the headline and whose bottom runs off the canvas */
-  .layout-frameless.layout-bleed .frameless-card {
+  [data-state~="layout-frameless"][data-state~="layout-bleed"] .frameless-card {
     --cw: calc(100cqw * var(--bleed-w));
     --cy: calc(var(--gap-top) + (var(--cw) * sin(var(--tilt)) + var(--cw) / var(--ratio) * cos(var(--tilt))) / 2);
   }
   /* Tilted: how far the upper corner on the lean side reaches from the card's center, sideways. When it would pass the
      side margin (tilted bleed cards), the card moves the other way, so both upper corners (clock, battery) stay in view
      and only the lower corner runs off. Upright cards stay in the middle, even when wider than the side margins allow */
-  .layout-frameless.layout-tilted .frameless-card {
+  [data-state~="layout-frameless"][data-state~="layout-tilted"] .frameless-card {
     --reach: calc(var(--cw) / 2 * cos(var(--tilt)) + var(--cw) / var(--ratio) / 2 * sin(var(--tilt)));
     left: calc(50% + var(--lean) * min(0px, 50cqw - var(--side) - var(--reach)));
   }
-  .device-area .frameless-card img { display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: cover; object-position: top; }
+  :where(body) .device-area .frameless-card img { display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: cover; object-position: top; }
   /* Zero-size marks at the card's corners: check() reads where they land after the rotation */
-  .frameless-card .frameless-corner { position: absolute; width: 0; height: 0; }
-  .frameless-card .corner-tl { left: 0; top: 0; } .frameless-card .corner-tr { right: 0; top: 0; }
-  .frameless-card .corner-br { right: 0; bottom: 0; } .frameless-card .corner-bl { left: 0; bottom: 0; }
+  :where(body) .frameless-card .frameless-corner { position: absolute; width: 0; height: 0; }
+  :where(body) .frameless-card .corner-tl { left: 0; top: 0; } :where(body) .frameless-card .corner-tr { right: 0; top: 0; }
+  :where(body) .frameless-card .corner-br { right: 0; bottom: 0; } :where(body) .frameless-card .corner-bl { left: 0; bottom: 0; }
   /* Spans (frameless only): a scene wider than one slide, drawn the same way on each slide of the span and shifted by
      one canvas width per slide, so the exported slides join seamlessly when placed side by side. --span-n is the
      number of slides the scene covers and --span-i the place of this slide in it (0 = first).
      .span-backdrop: the background color and glows, spread over the whole span (it covers the slide's own background).
      .span-stage: the two cards of a card span. Its stage starts where the device area starts (the headline height,
      matching .caption above), so both cards start below the headlines, which stay on top on both slides */
-  .span-backdrop, .span-stage {
+  :where(body) .span-backdrop, :where(body) .span-stage {
     position: absolute; top: 0; bottom: 0; z-index: 0; pointer-events: none;
     width: calc(var(--w) * var(--span-n)); left: calc(var(--w) * var(--span-i) * -1);
   }
-  .span-stage {
+  :where(body) .span-stage {
     top: calc(var(--u) * 46); container-type: size;
     /* The look of a card span: the reaching card's width (a share of one canvas width) and tilt, the main card's tilt
        (its width is the bleed width). 12° from popular apps' spanning devices; #45's tilt stays 8° */
     --span-reach-w: 0.9; --span-reach-tilt: 12deg; --span-main-w: 0.7; --span-main-tilt: 12deg;
   }
-  @media (min-aspect-ratio: 2/3) { .span-stage { top: calc(var(--u) * 27); } }
-  .layout-frameless .span-stage .frameless-card {
+  @media (min-aspect-ratio: 2/3) { :where(body) .span-stage { top: calc(var(--u) * 27); } }
+  [data-state~="layout-frameless"] .span-stage .frameless-card {
     --cy: calc(var(--gap-top) + (var(--cw) * sin(var(--tilt)) + var(--cw) / var(--ratio) * cos(var(--tilt))) / 2);
     --reach: calc(var(--cw) / 2 * cos(var(--tilt)) + var(--cw) / var(--ratio) / 2 * sin(var(--tilt)));
   }
   /* The reaching card, held in its slide: it leans away from the other slide, its outer upper corner keeps the side
      margin, and its lower part runs about 0.3 of a slide across the seam (less on iPad, which is wider), in front */
-  .layout-frameless .span-stage .span-reach { --cw: calc(var(--w) * var(--span-reach-w)); --tilt: var(--span-reach-tilt); z-index: 2; }
-  .layout-frameless .span-anchor-first .span-reach { --lean: -1; left: calc(var(--side) + var(--reach)); }
-  .layout-frameless .span-anchor-second .span-reach { --lean: 1; left: calc(100% - var(--side) - var(--reach)); }
+  [data-state~="layout-frameless"] .span-stage .span-reach { --cw: calc(var(--w) * var(--span-reach-w)); --tilt: var(--span-reach-tilt); z-index: 2; }
+  [data-state~="layout-frameless"] .span-anchor-first .span-reach { --lean: -1; left: calc(var(--side) + var(--reach)); }
+  [data-state~="layout-frameless"] .span-anchor-second .span-reach { --lean: 1; left: calc(100% - var(--side) - var(--reach)); }
   /* The main card of the other slide: 0.7 of the slide's width (--span-main-w; smaller than a bleed card), leaning the other way (toward the seam), set like a tilted
      bleed card in its own slide (upper corners in view); its lower part runs under the reaching card */
-  .layout-frameless .span-stage .span-main { --cw: calc(var(--w) * var(--span-main-w)); --tilt: var(--span-main-tilt); z-index: 1; }
-  .layout-frameless .span-anchor-first .span-main { --lean: 1; left: calc(100% - var(--side) - var(--reach)); }
-  .layout-frameless .span-anchor-second .span-main { --lean: -1; left: calc(var(--side) + var(--reach)); }
-  .span-stage .frameless-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  [data-state~="layout-frameless"] .span-stage .span-main { --cw: calc(var(--w) * var(--span-main-w)); --tilt: var(--span-main-tilt); z-index: 1; }
+  [data-state~="layout-frameless"] .span-anchor-first .span-main { --lean: 1; left: calc(100% - var(--side) - var(--reach)); }
+  [data-state~="layout-frameless"] .span-anchor-second .span-main { --lean: -1; left: calc(var(--side) + var(--reach)); }
+  :where(body) .span-stage .frameless-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   /* Depth (depth, depth-bleed): the flat card turned about its vertical axis and seen in perspective, so the side it
      faces (--lean: right or left) recedes. Only the flat screen is drawn: no thickness, sides or frame (it must not look
      like a device). --turn is the angle and --persp the viewing distance in card widths. --near / --far are how much the
      near and far edges are scaled by the perspective, and --pw the width of the projected card per card width */
-  .layout-frameless.layout-depth { --turn: 25deg; --persp: 2; }
-  .layout-frameless.layout-depth .frameless-card {
+  [data-state~="layout-frameless"][data-state~="layout-depth"] { --turn: 25deg; --persp: 2; }
+  [data-state~="layout-frameless"][data-state~="layout-depth"] .frameless-card {
     --near: calc(1 / (1 - sin(var(--turn)) / (2 * var(--persp))));
     --far: calc(1 / (1 + sin(var(--turn)) / (2 * var(--persp))));
     --pw: calc(cos(var(--turn)) * (var(--near) + var(--far)) / 2);
@@ -170,24 +174,54 @@
   }
   /* Depth with bleed: the projected card is as wide as a bleed card, its near upper corner starts below the headline,
      and the bottom runs off the canvas */
-  .layout-frameless.layout-depth.layout-bleed .frameless-card {
+  [data-state~="layout-frameless"][data-state~="layout-depth"][data-state~="layout-bleed"] .frameless-card {
     --cw: calc(100cqw * var(--bleed-w) / var(--pw));
     --cy: calc(var(--gap-top) + var(--cw) / var(--ratio) * var(--near) / 2);
   }
   /* UI callout (frameless only): a part of the same screenshot, enlarged over the card. The layer has the card's own
      geometry and tilt but does not clip, so the part can run past the card's sides. The look is fixed: corner radius
      (a share of the card width, times the zoom), hairline and a deeper shadow than the card's */
-  .frameless-card.frameless-overlay { overflow: visible; box-shadow: none; border-radius: 0; pointer-events: none; }
-  .frameless-callout {
+  :where(body) .frameless-card.frameless-overlay { overflow: visible; box-shadow: none; border-radius: 0; pointer-events: none; }
+  :where(body) .frameless-callout {
     position: absolute; overflow: hidden; transform: translate(-50%, -50%);
     border-radius: calc(var(--cw) * 0.03 * var(--zoom));
     box-shadow: 0 0 0 calc(var(--u) * 0.2) rgba(128, 128, 128, 0.35), 0 calc(var(--u) * 2.5) calc(var(--u) * 7) rgba(0, 0, 0, 0.38);
   }
-  .device-area .frameless-callout img { position: absolute; display: block; height: auto; max-width: none; aspect-ratio: auto; }
+  :where(body) .device-area .frameless-callout img { position: absolute; display: block; height: auto; max-width: none; aspect-ratio: auto; }
+  /* 3D phone (phone-front, phone-tilt, phone, and the same with -bleed): the bundled phone, which is no real product (scripts/phone.py writes the HTML and the
+     sizes). The body is a picture with a hole for the screen; the screenshot lies under it in perspective, a little
+     larger than the hole so no gap shows at the edge */
+  [data-state~="layout-phone"] .device-area { display: block; padding: 0; }
+  :where(body) .device-area .phone { position: absolute; transform-origin: 0 0; }
+  :where(body) .device-area .phone img { position: absolute; display: block; max-width: none; aspect-ratio: auto; object-fit: fill; }
+  :where(body) .device-area .phone .phone-body { left: 0; top: 0; width: 100%; height: 100%; }
+  :where(body) .device-area .phone-shadow { translate: 5% 3.2%; }
+  :where(body) .device-area .phone-dark .phone-shadow { opacity: .55; }  /* the dark phone is on a light background, where a shadow looks heavier */
+  :where(body) .device-area .phone-left .phone-shadow { translate: -5% 3.2%; }
+  :where(body) .device-area .phone-front .phone-shadow { translate: 0 3.2%; }
+  :where(body) .device-area .phone-tilted .phone-shadow { translate: 0 3.2%; }  /* straight down on the image, whichever way the device leans */
+  :where(body) .device-area .phone-screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  :where(body) .device-area .phone-glass { position: absolute; inset: -4px; border-radius: 120px; overflow: hidden; }
+  :where(body) .device-area .phone-tablet .phone-glass { border-radius: 74px; }
+  :where(body) .device-area .phone .phone-glass img { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* A faint reflection on the glass, from the near upper corner */
+  :where(body) .device-area .phone-glass::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(112deg, rgba(255, 255, 255, .08) 0%, rgba(255, 255, 255, .035) 24%, rgba(255, 255, 255, 0) 38%);
+  }
+  :where(body) .device-area .phone-left .phone-glass::after { transform: scaleX(-1); }
+  /* A UI callout on a device facing straight ahead: the layer lies on its screen (render.py writes where). An across part
+     has smaller corners than on a card, as it is often cut close to its text */
+  :where(body) .device-area .phone-overlay { position: absolute; pointer-events: none; }
+  :where(body) .device-area .phone-overlay .callout-across { border-radius: calc(var(--u) * 2.4); }
+  :where(body) .device-area .phone-overlay-tablet .callout-across { border-radius: calc(var(--u) * 1.2); }
+  :where(body) .device-area .phone-mark { position: absolute; width: 0; height: 0; }
+  /* Only the background, to choose the phone's color (phone_color in render.py) */
+  [data-state~="phone-probe"] .device-area, [data-state~="phone-probe"] .caption { visibility: hidden; }
 {{EXTRA_CSS}}
 </style>
 </head>
-<body class="{{SLIDE_CLASS}}">
+<body class="{{SLIDE_CLASS}}" data-state="{{SLIDE_STATE}}">
   {{SPAN_BACKDROP}}
   <div class="bg-layer">{{BACKGROUND_HTML}}</div>
   {{SPAN_CARD}}
@@ -207,7 +241,7 @@
       const lang = document.documentElement.lang.toLowerCase().split("-")[0];
       if (lang === "ja" || lang === "zh") return;
       const shrunk = [], broken = [];
-      for (const el of document.querySelectorAll(".caption .title, .caption .subtitle")) {
+      for (const el of document.querySelectorAll("body > .caption .title, body > .caption .subtitle")) {
         // Without overflow-wrap, a word longer than the line sticks out, and scrollWidth shows by how much
         el.style.overflowWrap = "normal";
         const fits = () => el.scrollWidth <= el.clientWidth;
@@ -242,7 +276,15 @@
     // quadrilateral, so a tilted card is compared by its real corners, not its bounding box. Every side is compared, so
     // slides whose extra_css moves the headline below or beside the device are checked correctly too
     const outline = () => {
-      const card = document.querySelector(".device-area .frameless-card");
+      // The 3D phone: marks along its real outline (convex), in order
+      const marks = [...document.querySelectorAll("body > .device-area .phone-mark")];
+      if (marks.length) {
+        return marks.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left, y: r.top };
+        });
+      }
+      const card = document.querySelector("body > .device-area .frameless-card");
       if (card) {
         // The corners of the frameless card after rotation, in order around the card
         return [...card.querySelectorAll(".corner-tl, .corner-tr, .corner-br, .corner-bl")].map((el) => {
@@ -250,7 +292,7 @@
           return { x: r.left, y: r.top };
         });
       }
-      const img = document.querySelector(".device-area img");
+      const img = document.querySelector("body > .device-area img");
       const box = img.getBoundingClientRect();
       // The device image is object-fit: contain, centered in its box at its own aspect ratio. Find the drawn rectangle
       const ratio = img.naturalWidth / img.naturalHeight;
@@ -282,18 +324,24 @@
     // are drawn in the shared scene instead of the device area
     const outlines = () => {
       const shapes = [];
-      for (const span of document.querySelectorAll(".span-stage .frameless-card")) {
+      for (const span of document.querySelectorAll("body > .span-stage .frameless-card")) {
         shapes.push([...span.querySelectorAll(".corner-tl, .corner-tr, .corner-br, .corner-bl")].map((el) => {
           const r = el.getBoundingClientRect();
           return { x: r.left, y: r.top };
         }));
       }
-      if (document.querySelector(".device-area .frameless-card, .device-area img")) shapes.push(outline());
+      for (const device of document.querySelectorAll("body > .span-stage .phone")) {
+        shapes.push([...device.querySelectorAll(".phone-mark")].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left, y: r.top };
+        }));
+      }
+      if (document.querySelector("body > .device-area .frameless-card, body > .device-area .phone, body > .device-area img")) shapes.push(outline());
       return shapes;
     };
     // The corners of each UI callout (frameless only), compared like the card
     const callouts = () =>
-      [...document.querySelectorAll(".device-area .frameless-callout")].map((callout) =>
+      [...document.querySelectorAll("body > .device-area .frameless-callout")].map((callout) =>
         [...callout.querySelectorAll(".corner-tl, .corner-tr, .corner-br, .corner-bl")].map((el) => {
           const r = el.getBoundingClientRect();
           return { x: r.left, y: r.top };
@@ -302,13 +350,16 @@
     const check = () => {
       const shapes = [...outlines(), ...callouts()];
       const names = [];
-      for (const el of document.querySelectorAll(".caption .title, .caption .subtitle")) {
+      for (const el of document.querySelectorAll("body > .caption .title, body > .caption .subtitle")) {
         if (getComputedStyle(el).visibility === "hidden") continue;
         // Compare the boxes of the text on each line, not the line-height spacing
         const range = document.createRange();
         range.selectNodeContents(el);
         const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
         if (rects.some((r) => shapes.some((device) => overlapsOutline(device, r)))) names.push(el.className.trim().split(/\s+/)[0]);
+      }
+      if (document.body.matches('[data-state~="phone-probe"]')) {
+        document.documentElement.dataset.outline = shapes[0].map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
       }
       document.documentElement.dataset.overflow = names.join(" ");
     };

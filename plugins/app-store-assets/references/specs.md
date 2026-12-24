@@ -61,4 +61,5 @@ Sources: https://developer.apple.com/app-store/marketing/guidelines/#section-pro
 - Use only the latest generation of devices, in the colors provided. At least 200px tall on screen
 - Screen content shows the app actually in use. Use made-up account information. The status bar shows network, Wi-Fi and battery full
 - Do not show next to other companies' devices
+- Generic devices may be illustrated, without details unique to Apple products "such as the iPhone Home button, sensor housing, Ring/Silent switch, or volume controls" (checked 2026-12-24). The bundled 3D phone (the `phone…` layouts) is such a device (one long button on its left side, two on its right side, the reverse of an iPhone). So is the 3D tablet shown at the iPad size (two on its left side, one long one on its right side; an iPad 13-inch has its two volume buttons at the top of the right side, https://support.apple.com/guide/ipad/ , checked 2026-12-24). Add nothing to them
 - Bezel license (Apple Design Resources License): only for creating UI mockups of apps for Apple's operating systems and showing them as images. Do not build bezels into products or redistribute them

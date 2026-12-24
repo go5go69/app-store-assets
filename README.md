@@ -2,38 +2,58 @@
 
 English | [日本語](README.ja.md)
 
-**Product page headers and search result images for the App Store's new creative-asset slots (iOS 27), plus screenshots in Apple's official device bezels or frameless — at the exact pixel sizes App Store Connect asks for.**
+**Product page headers and search result images for the App Store's new creative-asset slots (iOS 27), plus iPhone and iPad screenshots on a 3D phone or tablet, or in Apple's official device bezels — at the exact pixel sizes App Store Connect asks for.**
+
+![Three iPhone 6.9-inch screenshots rendered from the Food Truck sample on a 3D phone, each with a caption: one large tilted phone running across the first two, with a smaller one leaning the other way behind it, and one facing front with an order row enlarged across it](images/screenshots-phone.jpg)
 
 ![Product page header rendered from the Food Truck sample](images/header.jpg)
 
 ![Three iPhone 6.9-inch screenshots rendered from the Food Truck sample without a device frame: the screens run off the bottom edge, the first two are joined into one picture, and the last one has an order row enlarged across it](images/screenshots-frameless.jpg)
 
-![The same three screenshots, each in Apple's bezel with a caption above it](images/screenshots.jpg)
+For the header, Claude surveys the headers of popular apps in your app's genre and proposes compositions for you to choose from. The header and search result images need only a logo and colors. The same plugin makes your screenshots. Give Claude Code your app's code or screen captures you already have, pick the captions, and get upload-ready PNGs for iPhone and iPad: every size checked, no transparency. Your screens go on a 3D phone or tablet (generic ones, not an iPhone or iPad), tilted or facing front, light or dark to suit your background, or in Apple's official bezel, never tilted or covered. Once your screens are in, Claude shows one of them in these forms side by side, and you pick from that. If you would rather have no device frame, say so: the same forms work with the screen itself as a card with rounded corners.
 
-For the header, Claude surveys the headers of popular apps in your app's genre and proposes compositions for you to choose from. The header and search result images need only a logo and colors. The same plugin makes your screenshots. Give Claude Code your app's code or screen captures you already have, pick the captions, and get upload-ready PNGs: every size checked, no transparency, the bezel never tilted or covered. Or leave the device out: the screen itself as a card with rounded corners, upright or tilted, whole or running off the bottom. Once your screens are in, Claude shows one of them in every form side by side, and you pick from that.
-
-> **Status: v0.2.** A Claude Code plugin with two skills, for iOS apps, on macOS. The images on this page come from the bundled sample, based on Apple's Food Truck sample code.
+> **Status: v0.3.** A Claude Code plugin with two skills, for iOS apps, on macOS. The images on this page come from the bundled sample, based on Apple's Food Truck sample code.
 
 ## What it looks like
 
-![One screen of the sample in all seven forms, numbered 1 to 7: the official bezel, then six frameless forms](images/layouts.jpg)
+![One screen of the sample in all thirteen forms, numbered 1 to 13. Top row: the official bezel, then six with the 3D phone. Bottom row: the same six without a device](images/layouts.jpg)
 
-Screenshots come in seven forms, shown above with the same screen. Claude makes a sheet like this from one of your screens, and you pick from it.
+Screenshots come in thirteen forms, shown above with the same screen: the official bezel, six with the 3D phone, and the same six without a device. Claude makes a sheet of the first seven from one of your screens, and you pick from it; ask for no device frame, and it shows the other six.
 
 1. `bezel`: in the official bezel, upright and whole
-2. `card`: frameless card, upright and whole
-3. `bleed`: frameless card, large, running off the bottom
-4. `tilt`: frameless card, tilted, whole
-5. `tilt-bleed`: frameless card, tilted and large, running off the bottom
-6. `depth`: frameless card, turned to one side in perspective, whole
-7. `depth-bleed`: frameless card, turned to one side in perspective and large, running off the bottom
+2. `phone-front`: 3D phone, facing straight ahead, whole
+3. `phone-front-bleed`: 3D phone, facing straight ahead and large, running off the bottom
+4. `phone-tilt`: 3D phone, facing straight ahead, tilted, whole
+5. `phone-tilt-bleed`: 3D phone, facing straight ahead, tilted and large, running off the bottom
+6. `phone`: 3D phone, floating at an angle, whole
+7. `phone-bleed`: 3D phone, turned to one side and large, running off the bottom
+8. `card`: like 2, without a device
+9. `bleed`: like 3, without a device
+10. `tilt`: like 4, without a device
+11. `tilt-bleed`: like 5, without a device
+12. `depth`: turned to one side like 6, without a device
+13. `depth-bleed`: like 7, without a device
 
-- **UI callout** (`callout`): one part of the same screen, enlarged over an upright frameless card, across it or over one side. The last frameless screenshot at the top of the page enlarges an order row.
-- **Joined slides** (`span`): two neighboring screenshots as one picture, a tilted card running across the seam over the next one, or a background that runs on. The first two frameless screenshots at the top of the page are joined.
+The sample's three screens in the official bezel:
 
-At the top of the page: the product page header and screenshots, frameless and in the bezel (iPhone 6.9-inch, 1320×2868 each, shown side by side), all rendered from the sample.
+![Three iPhone 6.9-inch screenshots rendered from the Food Truck sample, each in Apple's bezel with a caption above it](images/screenshots.jpg)
 
-These screenshots were made from the three screens below. The screens are saved as images just as the app shows them (iPhone 6.9-inch, 1320×2868). The skill puts each one into Apple's bezel or sets it as a frameless card, places a caption above it, and exports every size you need (here 6.9-inch and 6.3-inch).
+The 3D phone was modeled for this plugin and is no real product. It faces right, left or straight ahead, and comes in silver or near black: the plugin measures your background and takes the one that stands out, the same for the whole set. iPad screenshots go on a 3D tablet made the same way, in the same six forms (see "iPad" below). Tilted and front-facing slides mix in one set: of the 3D phone screenshots at the top of the page, the first two are tilted (and joined, see below) and the last one is `phone-front-bleed`.
+
+### iPad
+
+![Three iPad 13-inch screenshots rendered from the Food Truck sample on a 3D tablet, each with a caption: the Truck screen on a tablet turned to the right, the Donuts screen on one turned to the left, and the Orders screen facing front with an order row enlarged across it](images/screenshots-ipad.jpg)
+
+An app that also runs on iPad needs iPad 13-inch screenshots (2064×2752) as well. They come from the same settings file as the iPhone ones: the captions and colors stay, and the iPad screens go on the 3D tablet. These three are the sample's iPad screens, two tablets turned to one side and one facing front with an order row enlarged. The official bezel works for iPad too.
+
+### Enlarged UI and joined slides
+
+- **UI callout** (`callout`): one part of the same screen, enlarged over a 3D phone or tablet facing front or an upright frameless card, across it or over one side. The last 3D phone screenshot and the last frameless one at the top of the page enlarge an order row.
+- **Joined slides** (`span`): two neighboring screenshots as one picture, a 3D phone or a tilted card running across the seam over the next one, or a background that runs on. At the top of the page, the first two screenshots are joined in both the 3D phone set and the frameless set.
+
+At the top of the page: screenshots on the 3D phone, the product page header, and frameless screenshots (screenshots: iPhone 6.9-inch, 1320×2868 each, shown side by side), all rendered from the sample.
+
+These screenshots were made from the three screens below. The screens are saved as images just as the app shows them (iPhone 6.9-inch, 1320×2868). The skill puts each one onto the 3D phone, into Apple's bezel, or sets it as a frameless card, places a caption above it, and exports every size you need (here 6.9-inch and 6.3-inch).
 
 ![The sample's three app screens before they go into the bezel: Truck, Donuts, Orders](images/raw-screens.jpg)
 
@@ -86,13 +106,13 @@ Or call a skill by name:
 | Skill | Makes |
 | --- | --- |
 | `/app-store-assets:creative-assets` | Product page header (3840×1646) and search result (3840×2560) images, or one universal image (5244×2950). Shown on iOS 27 and later |
-| `/app-store-assets:screenshots` | Screenshots: the app's screen in Apple's iPhone / iPad bezel, or frameless (tilted, turned in perspective or running off the bottom), with a caption outside it. iPhone 6.9", 6.5", 6.3", 6.1" and iPad 13" |
+| `/app-store-assets:screenshots` | Screenshots: the app's screen in Apple's iPhone / iPad bezel, on a 3D phone or tablet, or frameless (tilted, turned in perspective or running off the bottom), with a caption outside it. iPhone 6.9", 6.5", 6.3", 6.1" and iPad 13" |
 
 Claude asks before it starts (which devices, where the working folder goes, which captions) and, once the screens are in, how to present them (from an image of your screen in every form), then writes a `config.json` and renders from it. Both skills share one working folder (by default `~/Desktop/<AppName>_v<version>_store/`, with `source/` for assets and the config and `store_assets/` for the output) and one `config.json`, so a later release starts from the previous one.
 
 Headlines and the text below them use your app's own font when its files are in the app's code. If the code is not at hand, or the app loads its font from the internet, give Claude the font files (OTF or TTF). Otherwise the system font for the language is used.
 
-The app's screens (the images that go into the bezel) come from one of three places, picked per screen:
+The app's screens (before they go into the bezel, onto the phone or on a card) come from one of three places, picked per screen:
 
 1. **Drawn from code.** With the code at hand, Claude reads it and builds the real screens with made-up data. Guides exist for SwiftUI and Flutter apps.
 2. **Your own images.** Checked for size, aspect ratio and transparency before use.
@@ -128,6 +148,14 @@ python3 "$PLUGIN/scripts/render.py" config_frameless.json
 ```
 
 They land in `~/Desktop/FoodTruck_sample_store/store_assets_frameless/`: the same three screens without a device, running off the bottom, the first two joined into one picture and an order row enlarged on the last.
+
+Nor does the 3D phone:
+
+```sh
+python3 "$PLUGIN/scripts/render.py" config_phone.json
+```
+
+These land in `~/Desktop/FoodTruck_sample_store/store_assets_phone/`: two tilted phones, and one facing front with the order row enlarged across it. `screenshots_ipad13/` has the same three with the sample's iPad screens on the 3D tablet.
 
 For the screenshots in the bezel, first download the iPhone bezels from Apple (see "Bezels" below). Without `--accept-license`, the script only shows the license terms and downloads nothing:
 
@@ -167,9 +195,10 @@ The downloaded images belong to other developers. They stay in your working fold
 
 - **No video.** Headers and search results may also be short videos, and screenshots can come with app previews; this plugin makes still images only.
 - **Portrait screenshots only**, for iPhone and iPad. iPhone Duo is not supported yet. No Mac, Apple Watch, Apple TV or Apple Vision Pro screenshots.
-- **The bezel stays as Apple ships it**, following Apple's marketing guidelines: devices are not tilted, cropped, overlapped or covered with text, and captions go outside the device. Tilting and running off the edge are done frameless only, and no device is drawn around a frameless screen.
-- **Frameless comes in six fixed forms**: upright card, running off the bottom, tilted, tilted and running off the bottom, turned in perspective (depth), turned in perspective and running off the bottom. The depth forms show the flat screen only, never a device with thickness or sides. Two neighboring screenshots can also be joined into one picture, in two fixed forms: the two screenshots as tilted cards, one running across the seam over the other, or a background that runs on. No free placement.
-- **A UI callout enlarges one part of the same screenshot** over an upright frameless card, across the screen or over one side, one per slide, in a fixed look. It cannot add UI that is not on the screen, and it is not used on the bezel or on tilted cards.
+- **The bezel stays as Apple ships it**, following Apple's marketing guidelines: devices are not tilted, cropped, overlapped or covered with text, and captions go outside the device. Tilting and running off the edge are done with the 3D phone and tablet or frameless only.
+- **The 3D phone and tablet are generic devices, not an iPhone or iPad**, in fixed poses: facing straight ahead, the same tilted, and turned to one side in two angles. iPhone screenshots go on the phone and iPad 13-inch ones on the tablet. Their shape, angles and light cannot be changed.
+- **Frameless comes in six fixed forms**: upright card, running off the bottom, tilted, tilted and running off the bottom, turned in perspective (depth), turned in perspective and running off the bottom. The depth forms show the flat screen only, never a device with thickness or sides. Two neighboring screenshots can also be joined into one picture, in two fixed forms: the two screenshots as tilted cards (or on two 3D phones or tablets turned at an angle), one running across the seam over the other, or a background that runs on. No free placement.
+- **A UI callout enlarges one part of the same screenshot** over an upright frameless card or a 3D phone or tablet facing straight ahead, across the screen or over one side, one per slide, in a fixed look. It cannot add UI that is not on the screen, and it is not used on the bezel, on tilted cards or on a 3D phone or tablet that is tilted or turned to one side.
 - Drawing screens from code has guides for SwiftUI and Flutter only. Other apps use their own screen captures or the Simulator.
 - Claude does not tap through your app to reach screens. When screens come from the Simulator, you bring them up.
 - Header and search result images are checked against Apple's template safe area only. Check the final look in the App Store Connect preview.
@@ -189,7 +218,7 @@ plugins/app-store-assets/
   skills/creative-assets/SKILL.md          header and search result skill
   skills/creative-assets/references/       details of each step, read when needed
   scripts/                                 render.py, check_screenshots.py, fetch_bezels.sh, fetch_headers.py, ...
-  templates/                               HTML layouts for screenshots and header / search images
+  templates/                               HTML layouts for screenshots and header / search images, and the 3D phone's and tablet's images
   references/specs.md                      App Store image specs, with sources and the date checked
   examples/                                example configs, and sample/ (the Food Truck sample)
 images/                                    images used in this README

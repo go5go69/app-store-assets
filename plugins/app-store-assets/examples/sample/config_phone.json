@@ -1,0 +1,45 @@
+{
+  "_note": "The same sample on the plugin's 3D phone (no real product): slides 1-2 joined into one picture (span), with one tilted phone running across the seam, and slide 3 facing front, with an order row of its own screen enlarged across it (callout). At the iPad size (ipad13) the same slides show the iPad screens (by_size) on a 3D tablet, slides 1-2 turned to one side each instead of joined. Its color follows the background (phone_color: auto). Needs no bezels. Renders to store_assets_phone/ one level up. Source and license: NOTICE.md",
+  "output_dir": "../store_assets_phone",
+  "sizes": ["6.9", "6.3", "ipad13"],
+  "layout": "phone-bleed",
+  "style": {
+    "colors": {
+      "background": "#2B2870",
+      "text": "#FFFFFF",
+      "subtext": "rgba(255,255,255,0.78)",
+      "accent": "#3EE8D8"
+    },
+    "glows": [
+      {"x": "15%", "y": "10%", "color": "rgba(150,150,240,0.55)", "size": "38%"},
+      {"x": "92%", "y": "45%", "color": "rgba(224,123,176,0.35)", "size": "28%"},
+      {"x": "20%", "y": "85%", "color": "rgba(62,232,216,0.25)", "size": "30%"}
+    ]
+  },
+  "slides": [
+    {
+      "name": "truck",
+      "screenshot": "raw/truck.png",
+      "title": "Your whole truck\non **one screen**",
+      "subtitle": "Orders, forecast and donuts at a glance",
+      "span": "card",
+      "by_size": {"ipad13": {"screenshot": "raw/ipad/truck.png", "span": null}}
+    },
+    {
+      "name": "donuts",
+      "screenshot": "raw/donuts.png",
+      "title": "Every donut\non **your menu**",
+      "subtitle": "From sweet to salty to spicy",
+      "by_size": {"ipad13": {"screenshot": "raw/ipad/donuts.png", "lean": "left"}}
+    },
+    {
+      "name": "orders",
+      "screenshot": "raw/orders.png",
+      "title": "Keep up with\n**every order**",
+      "subtitle": "New orders appear as they come in",
+      "layout": "phone-front-bleed",
+      "callout": {"crop": [60, 846, 1200, 207], "place": "across"},
+      "by_size": {"ipad13": {"screenshot": "raw/ipad/orders.png", "callout": {"crop": [652, 732, 1356, 116], "place": "across"}}}
+    }
+  ]
+}

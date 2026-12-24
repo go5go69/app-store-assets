@@ -1,10 +1,10 @@
 # app-store-assets
 
-Makes product page headers and search result images for the App Store's creative-asset slots (iOS 27 and later), plus App Store screenshots, as still images at the pixel sizes App Store Connect asks for. You describe what you want; Claude proposes, you choose, and the plugin renders PNG files on your Mac.
+Makes product page headers and search result images for the App Store's creative-asset slots (iOS 27 and later), plus App Store screenshots for iPhone and iPad, as still images at the pixel sizes App Store Connect asks for. You describe what you want; Claude proposes, you choose, and the plugin renders PNG files on your Mac.
 
-![Product page header rendered from the bundled Food Truck sample](images/header.jpg)
+![Three iPhone screenshots rendered from the bundled Food Truck sample on a 3D phone, each with a caption: a large tilted phone running across the first two, and one facing front with an order row enlarged across it](images/screenshots-phone.jpg)
 
-![Three iPhone screenshots rendered from the same sample without a device frame, each with a caption](images/screenshots-frameless.jpg)
+![Product page header rendered from the same sample](images/header.jpg)
 
 **It works only on macOS, and needs Google Chrome and Python 3.9 or later with Pillow.** It runs scripts on your Mac, so use it in Claude Code there. It does not work in chat or on Windows or Linux.
 
@@ -40,10 +40,13 @@ Ask in your own words:
    Renders the 3840×2560 image from the same settings file.
 3. > Make App Store screenshots for this app, for iPhone and iPad.
 
-   Claude reads the app's code and draws its screens with made-up data (SwiftUI and Flutter), proposes captions, shows one of your screens in every layout, and renders the set you choose.
+   Claude reads the app's code and draws its screens with made-up data (SwiftUI and Flutter), proposes captions, shows one of your screens on a 3D device and in Apple's bezel, and renders the set you choose. If you would rather have no device frame, say so: the same layouts work without one.
 4. > Put these screen captures in an iPhone frame and add short captions.
 
    Checks the size and transparency of your images, then places them in Apple's bezel with the caption outside the device.
+5. > Show my screens on a 3D phone and tablet.
+
+   Puts iPhone screens on the bundled 3D phone and iPad screens on the 3D tablet, generic ones that are no real products, light or dark to suit the background. Turned, tilted and front-facing slides can be mixed, and a part of the UI enlarged over the front-facing ones.
 
 You can also call the skills by name: `/app-store-assets:creative-assets` (headers and search results) and `/app-store-assets:screenshots`.
 
